@@ -377,6 +377,16 @@ footer ul{list-style:none;display:grid;gap:6px}
 .nl .btn{padding:11px 18px}
 .flogo{display:inline-block;background:#fff;border-radius:12px;padding:8px 14px;margin-bottom:14px}.flogo img{height:64px}
 .copy{border-top:1px solid rgba(255,255,255,.12);padding-top:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:.85rem}
+.faq{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.faq details{background:#fff;border:1px solid #e3e8f0;border-radius:var(--r);overflow:hidden;transition:box-shadow .2s}
+.faq details[open]{box-shadow:0 8px 24px rgba(0,28,64,.08);border-color:#d3dbe8}
+.faq summary{list-style:none;cursor:pointer;padding:18px 56px 18px 22px;font-weight:700;color:var(--navy);position:relative;font-size:1.02rem}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";position:absolute;right:22px;top:50%;width:10px;height:10px;border-right:2.5px solid var(--acc);border-bottom:2.5px solid var(--acc);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.faq details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
+.faq .a{padding:0 22px 20px;color:var(--muted)}
+.faq .a a{color:var(--acc);font-weight:600}
+.faq .a ul{margin:6px 0 0 18px}
 </style>
 </head>
 <body>
@@ -570,6 +580,24 @@ footer ul{list-style:none;display:grid;gap:6px}
      <li><div class="ic"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 01-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1121 12z"/><path d="M8.5 11h7M8.5 14h4.5"/></svg></div><div><b>Consulenza finale</b><span>Un confronto con lo staff su punti di forza e cosa migliorare</span></div></li>
      <li><div class="ic"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3L3 6l2 4 2-1v12h10V9l2 1 2-4-5-3c-.5 1.7-2 3-4 3s-3.5-1.3-4-3z"/></svg></div><div><b>T-shirt dell'evento in regalo</b><span>Scegli la taglia nel modulo di iscrizione</span></div></li>
     </ul></div>
+   </div>
+  </div>
+ </section>
+ <section id="faq">
+  <div class="wrap">
+   <h2 class="title center">Domande <span>frequenti</span></h2>
+   <p class="lead center" style="margin-left:auto;margin-right:auto">Tutto quello che c'è da sapere prima di iscriversi.</p>
+   <div class="faq">
+    <details><summary>Chi può partecipare?</summary><div class="a">Atleti nati nel 2013 o prima, divisi in due gruppi: <b>Junior</b> (nati dal 2010 al 2013) e <b>Senior</b> (nati nel 2009 e anni precedenti). Ogni gruppo ha i propri orari di allenamento.</div></details>
+    <details><summary>Il clinic è adatto anche ai portieri?</summary><div class="a">Sì. Il focus è il tiro e la parata da ala: ali e portieri lavorano insieme, con un allenatore dedicato ai portieri.</div></details>
+    <details><summary>Quanto costa e cosa comprende?</summary><div class="a">La quota è di <b>€ 130</b> e comprende:<ul><li>6 allenamenti (due al giorno per tre giorni)</li><li>instant replay durante le sedute</li><li>foto e video individuali</li><li>consulenza finale con lo staff</li><li>t-shirt ricordo dell'evento</li></ul></div></details>
+    <details><summary>Come si paga?</summary><div class="a">Dopo l'iscrizione ricevi una mail con i dati per il bonifico dell'<b>acconto di € 30</b>. Il <b>saldo di € 100</b> si consegna in segreteria il primo giorno, quando ritiri la t-shirt.</div></details>
+    <details><summary>Quando è confermata l'iscrizione?</summary><div class="a">Appena riceviamo l'acconto. Ti arriverà una seconda mail di conferma con il promemoria per il primo giorno.</div></details>
+    <details><summary>Dove si svolge e a che ora devo arrivare?</summary><div class="a">Al <b>PalaMolza</b>, Via F. M. Molza 20, Modena. Il primo giorno arriva almeno 30 minuti prima dell'inizio per il check-in. Gli orari sono nel <a href="#modena" onclick="document.getElementById('allenamenti').scrollIntoView({behavior:'smooth'});return false">programma allenamenti</a>.</div></details>
+    <details><summary>Cosa devo portare?</summary><div class="a">Abbigliamento e scarpe da gioco, una borraccia e un pallone della taglia adatta alla tua categoria (i portieri non ne hanno bisogno).</div></details>
+    <details><summary>Pasti e alloggio sono inclusi?</summary><div class="a">No, la quota comprende solo l'attività del clinic. Nella sezione <a href="#logistica">Logistica</a> trovi i locali convenzionati per pranzi e cene; l'alloggio è da organizzare in autonomia.</div></details>
+    <details><summary>Cosa possono fare genitori e accompagnatori?</summary><div class="a">Abbiamo preparato la <a href="#logistica">Modena Experience</a>: un itinerario di tre giorni con le tappe principali, la mappa e i consigli per il tempo libero.</div></details>
+    <details><summary>Ho un'altra domanda</summary><div class="a">Scrivici dalla pagina <a href="#contatti">Contatti</a> o a <a href="mailto:info@handballclinic.it">info@handballclinic.it</a>: ti rispondiamo il prima possibile.</div></details>
    </div>
   </div>
  </section>
