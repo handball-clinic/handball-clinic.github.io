@@ -796,7 +796,7 @@ footer ul{list-style:none;display:grid;gap:6px}
     <p><a href="mailto:info@handballclinic.it" class="ilink"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/></svg>info@handballclinic.it</a></p>
     <div class="social" id="social1"></div>
    </div>
-   <form action="https://formsubmit.co/info@handballclinic.it" method="POST">
+   <form data-tipo="contatto" action="https://formsubmit.co/info@handballclinic.it" method="POST">
     <input type="hidden" name="_subject" value="Nuova richiesta dal sito Handball Clinic">
     <input type="hidden" name="_template" value="table">
     <input type="hidden" name="_next" value="https://www.handballclinic.it/#grazie">
@@ -816,7 +816,7 @@ footer ul{list-style:none;display:grid;gap:6px}
  <div class="pagehero modhero"><div class="wrap"><h1>Iscrizione</h1><p>3ª Edizione Modena · 4 – 6 giugno 2027</p></div></div>
  <section class="alt">
   <div class="wrap">
-   <form class="reg" id="regform" action="https://formsubmit.co/info@handballclinic.it" method="POST">
+   <form class="reg" id="regform" data-tipo="iscrizione" action="https://formsubmit.co/info@handballclinic.it" method="POST">
     <input type="hidden" name="_subject" value="Nuova iscrizione Handball Clinic Modena 2027">
     <input type="hidden" name="_template" value="table">
     <input type="hidden" name="_next" value="https://www.handballclinic.it/#iscrizione-inviata">
@@ -903,7 +903,7 @@ footer ul{list-style:none;display:grid;gap:6px}
    <div>
     <h4>Newsletter</h4>
     <p style="margin-bottom:12px">Ricevi le date delle prossime edizioni.</p>
-    <form class="nl" action="https://formsubmit.co/info@handballclinic.it" method="POST">
+    <form class="nl" data-tipo="newsletter" action="https://formsubmit.co/info@handballclinic.it" method="POST">
      <input type="hidden" name="_subject" value="Nuova iscrizione newsletter Handball Clinic">
      <input type="hidden" name="_next" value="https://www.handballclinic.it/#grazie">
      <input type="text" name="_honey" style="display:none">
@@ -938,7 +938,24 @@ document.querySelectorAll('[data-food]').forEach(i=>i.src=FOOD[i.dataset.food]);
 document.getElementById('anno').addEventListener('change',e=>{const y=+e.target.value,g=y>=2010?'Junior (2010–2013)':'Senior (2009 e precedenti)';document.getElementById('grp').value=g;const b=document.getElementById('grpb');b.textContent='Gruppo: '+g;b.style.display='block';});
 // rimanda alla pagina di conferma sullo stesso indirizzo da cui si invia (funziona sia su github.io sia sul dominio)
 document.querySelectorAll('input[name="_next"]').forEach(i=>{const hash=i.value.split('#')[1]||'grazie';if(location.protocol.startsWith('http'))i.value=location.origin+location.pathname+'#'+hash;});
-// ===== MAIL AUTOMATICA ALL'ISCRITTO =====
+// ===== INVIO MODULI A GOOGLE (foglio + mail automatiche) =====
+// Incolla qui l'URL della app web di Google Apps Script (termina con /exec)
+const SCRIPT_URL = '';
+document.querySelectorAll('form[data-tipo]').forEach(f=>f.addEventListener('submit',async e=>{
+ if(!SCRIPT_URL) return;                 // senza URL usa ancora il vecchio sistema
+ e.preventDefault();
+ const hp=f.querySelector('[name="_honey"]');if(hp&&hp.value)return;
+ const btn=f.querySelector('button[type="submit"]'),txt=btn.innerHTML;btn.disabled=true;btn.innerHTML='Invio in corso…';
+ const fd=new FormData(f),data=new URLSearchParams();
+ for(const [k,v] of fd){if(!k.startsWith('_'))data.append(k,v);}
+ data.append('tipo',f.dataset.tipo);
+ try{await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',body:data});
+  f.reset();const g=document.getElementById('grpb');if(g&&f.id==='regform')g.style.display='none';
+  location.hash=f.dataset.tipo==='iscrizione'?'#iscrizione-inviata':'#grazie';
+ }catch(err){btn.innerHTML='Errore di connessione, riprova';setTimeout(()=>{btn.innerHTML=txt;},4000);}
+ finally{btn.disabled=false;if(btn.innerHTML==='Invio in corso…')btn.innerHTML=txt;}
+}));
+// ===== MAIL AUTOMATICA ALL'ISCRITTO (solo vecchio sistema FormSubmit) =====
 // Modifica il testo qui. Segnaposto: {NOME} {GRUPPO} {TAGLIA} {RUOLO}
 const MAIL_ISCRIZIONE = `Ciao {NOME},
 
