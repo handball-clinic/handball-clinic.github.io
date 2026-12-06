@@ -267,6 +267,14 @@ select:focus{outline:none;border-color:var(--acc)}
 @keyframes kb{from{transform:scale(1.04)}to{transform:scale(1.12)}}
 .hero::before{z-index:1}
 .hero .wrap{z-index:2}
+/* video youtube */
+.video.yt{cursor:pointer}
+.video.yt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:.3s}
+.video.yt:hover img{transform:scale(1.03);filter:brightness(.85)}
+.video.yt .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:.2s}
+.video.yt:hover .play{transform:translate(-50%,-50%) scale(1.08)}
+.video.yt .play svg{width:34px;height:34px;margin-left:4px}
+.ytlink{display:inline-block;margin-top:10px;color:var(--acc);font-weight:700;text-decoration:none;font-size:.92rem}
 /* footer */
 footer{background:var(--navy);color:#cfd6e3;padding:60px 0 24px;font-size:.95rem}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:30px;margin-bottom:40px}
@@ -482,7 +490,7 @@ footer ul{list-style:none;display:grid;gap:6px}
      <p>L'evento è stato organizzato in collaborazione con <b>Handball Estense</b> e con il patrocinio del <b>Comune di Ferrara</b>. In campo, insieme a coach Salvatore Onelli, Alex Martini ha seguito i portieri e Zoka Jovovic ha curato l'organizzazione in campo e fuori. Ospite speciale Giovanni Pavani, cresciuto nella società.</p>
      <p>Alla fine del terzo giorno la domanda di tutti era una sola: quando si rifà?</p>
     </div>
-    <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/N1dbCLaoCWY" title="Handball Clinic Ferrara" allowfullscreen loading="lazy"></iframe></div>
+    <div><div class="video yt" data-yt="N1dbCLaoCWY" data-title="Handball Clinic Ferrara" role="button" tabindex="0" aria-label="Guarda il video Handball Clinic Ferrara"><img src="https://i.ytimg.com/vi/N1dbCLaoCWY/hqdefault.jpg" alt="" loading="lazy"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span></div><a class="ytlink" href="https://www.youtube.com/watch?v=N1dbCLaoCWY" target="_blank" rel="noopener">Guarda su YouTube →</a></div>
    </div>
   </div>
  </section>
@@ -517,7 +525,7 @@ footer ul{list-style:none;display:grid;gap:6px}
      <p>La seconda edizione si è svolta a Gaeta, la città in cui l'ideatore del clinic è cresciuto sportivamente e ha giocato per gran parte della carriera.</p>
      <p>Il lavoro si è concentrato sul ruolo dell'ala, spesso trascurato anche nelle categorie giovanili, e sui dettagli tecnici che fanno la differenza per il portiere sulla parata da ala. Con coach Onelli in campo Leo Lopasso e Zoka Jovovic, davanti anche a un pubblico di tecnici e addetti ai lavori.</p>
     </div>
-    <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/DfL4UJ1Um4E" title="Handball Clinic Gaeta" allowfullscreen loading="lazy"></iframe></div>
+    <div><div class="video yt" data-yt="DfL4UJ1Um4E" data-title="Handball Clinic Gaeta" role="button" tabindex="0" aria-label="Guarda il video Handball Clinic Gaeta"><img src="https://i.ytimg.com/vi/DfL4UJ1Um4E/hqdefault.jpg" alt="" loading="lazy"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span></div><a class="ytlink" href="https://www.youtube.com/watch?v=DfL4UJ1Um4E" target="_blank" rel="noopener">Guarda su YouTube →</a></div>
    </div>
   </div>
  </section>
@@ -729,7 +737,7 @@ document.getElementById('regform').addEventListener('submit',()=>{
  document.getElementById('autoresp').value=MAIL_ISCRIZIONE.replaceAll('{NOME}',v('Nome e cognome').trim()).replaceAll('{GRUPPO}',v('Gruppo')).replaceAll('{TAGLIA}',v('Taglia t-shirt')).replaceAll('{RUOLO}',v('Ruolo'));
 });
 // ===== FOTO RANDOM IN APERTURA (cartella img/) =====
-const HERO_FOTO = Array.from({length:11},(_,i)=>'img/clinic-'+String(i+1).padStart(2,'0')+'.jpg');
+const HERO_FOTO = Array.from({length:16},(_,i)=>'img/clinic-'+String(i+1).padStart(2,'0')+'.jpg');
 (function(){
  const s=[document.getElementById('sl1'),document.getElementById('sl2')];if(!s[0])return;
  const list=[...HERO_FOTO].sort(()=>Math.random()-.5);let i=0,cur=0;
@@ -738,6 +746,8 @@ const HERO_FOTO = Array.from({length:11},(_,i)=>'img/clinic-'+String(i+1).padSta
   img.src=src;}
  show();setInterval(show,6000);
 })();
+// ===== VIDEO YOUTUBE: si carica al clic =====
+document.querySelectorAll('.video.yt').forEach(v=>{const go=()=>{v.innerHTML=`<iframe src="https://www.youtube.com/embed/${v.dataset.yt}?autoplay=1&rel=0&playsinline=1" title="${v.dataset.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;v.classList.remove('yt');};v.addEventListener('click',go);v.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});});
 // ===== DATI MODIFICABILI =====
 // NEWS: aggiungi in cima la più recente. Il sito mostra solo le ultime 3.
 // img: facoltativa ('img/foto.jpg' oppure ''), link: pagina interna (#modena) o URL esterno
