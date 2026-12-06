@@ -1,0 +1,7 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>Handball Clinic</title>
+<script>
+// Reindirizza i vecchi indirizzi del sito Hostinger alle nuove sezioni
+var m={'obiettivo':'obiettivo','contatti':'contatti','edizioni':'edizioni','1a-edizione-ferrara':'ferrara','2a-edizione-gaeta':'gaeta','3a-edizione-modena':'modena','modena':'modena','partners':'partners','privacy-policy':'privacy'};
+var p=location.pathname.replace(/^\/|\/$/g,'').toLowerCase();
+location.replace('/#'+(m[p]||(p.indexOf('galleryferrara')===0?'ferrara':p.indexOf('gallerygaeta')===0?'gaeta':'home')));
+</script></head><body></body></html>
