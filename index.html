@@ -93,7 +93,7 @@ section{padding:80px 0}
 .lead{color:var(--muted);max-width:680px;margin-bottom:40px;font-size:1.08rem}
 .center{text-align:center}.lead.center,.center .lead{margin-left:auto;margin-right:auto}
 /* hero */
-.hero{position:relative;min-height:72vh;padding:70px 0;display:flex;align-items:center;color:#fff;background:var(--navy) center/cover no-repeat}
+.hero{position:relative;overflow:hidden;min-height:72vh;padding:70px 0;display:flex;align-items:center;color:#fff;background:var(--navy) center/cover no-repeat}
 .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,28,64,.92) 0%,rgba(0,28,64,.55) 60%,rgba(0,28,64,.25))}
 .hero .wrap{position:relative}
 .hero h1{font-size:clamp(2.4rem,7vw,4.8rem);max-width:760px}
@@ -261,6 +261,12 @@ select:focus{outline:none;border-color:var(--acc)}
 .ilink .i{font-size:1.1em}
 .okic{color:var(--acc);font-size:64px;display:flex;justify-content:center;margin-bottom:10px}
 .stars{display:flex;gap:3px;color:#f5b301}.stars svg{width:18px;height:18px}
+/* slideshow hero */
+.hero .slide{position:absolute;inset:0;background-size:cover;background-position:center 40%;opacity:0;transition:opacity 1.6s ease;transform:scale(1.04);z-index:0}
+.hero .slide.on{opacity:1;animation:kb 9s ease-out forwards}
+@keyframes kb{from{transform:scale(1.04)}to{transform:scale(1.12)}}
+.hero::before{z-index:1}
+.hero .wrap{z-index:2}
 /* footer */
 footer{background:var(--navy);color:#cfd6e3;padding:60px 0 24px;font-size:.95rem}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:30px;margin-bottom:40px}
@@ -304,7 +310,7 @@ footer ul{list-style:none;display:grid;gap:6px}
 
 <!-- ================= HOME ================= -->
 <div class="page" id="p-home">
- <section class="hero" data-bg="gaeta">
+ <section class="hero" data-bg="gaeta"><div class="slide" id="sl1"></div><div class="slide" id="sl2"></div>
   <div class="wrap">
    <a href="#modena" class="pill"><em>Iscrizioni aperte</em> <span>3ª edizione · Modena · <span style="white-space:nowrap">4–6 giugno 2027 →</span></span></a>
    <h1>Tiro e parata <span>da ala</span></h1>
@@ -722,6 +728,16 @@ document.getElementById('regform').addEventListener('submit',()=>{
  const f=document.getElementById('regform'),v=n=>(f.querySelector(`[name="${n}"]:checked`)||f.querySelector(`[name="${n}"]`)||{}).value||'';
  document.getElementById('autoresp').value=MAIL_ISCRIZIONE.replaceAll('{NOME}',v('Nome e cognome').trim()).replaceAll('{GRUPPO}',v('Gruppo')).replaceAll('{TAGLIA}',v('Taglia t-shirt')).replaceAll('{RUOLO}',v('Ruolo'));
 });
+// ===== FOTO RANDOM IN APERTURA (cartella img/) =====
+const HERO_FOTO = Array.from({length:11},(_,i)=>'img/clinic-'+String(i+1).padStart(2,'0')+'.jpg');
+(function(){
+ const s=[document.getElementById('sl1'),document.getElementById('sl2')];if(!s[0])return;
+ const list=[...HERO_FOTO].sort(()=>Math.random()-.5);let i=0,cur=0;
+ function show(){const src=list[i%list.length];i++;const img=new Image();
+  img.onload=()=>{const nx=s[1-cur];nx.style.backgroundImage=`url(${src})`;nx.classList.remove('on');void nx.offsetWidth;nx.classList.add('on');s[cur].classList.remove('on');cur=1-cur;};
+  img.src=src;}
+ show();setInterval(show,6000);
+})();
 // ===== DATI MODIFICABILI =====
 // NEWS: aggiungi in cima la più recente. Il sito mostra solo le ultime 3.
 // img: facoltativa ('img/foto.jpg' oppure ''), link: pagina interna (#modena) o URL esterno
