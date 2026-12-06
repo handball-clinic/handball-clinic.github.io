@@ -821,7 +821,6 @@ footer ul{list-style:none;display:grid;gap:6px}
     <input type="hidden" name="_template" value="table">
     <input type="hidden" name="_next" value="https://www.handballclinic.it/#iscrizione-inviata">
     <input type="hidden" name="Edizione" value="3ª Edizione Modena · 4-6 giugno 2027">
-    <input type="hidden" name="_autoresponse" id="autoresp">
     <input type="text" name="_honey" style="display:none">
     <div class="ev"><img data-spm alt="" style="width:54px;height:54px;border-radius:50%;object-fit:contain;background:#fff"><div><b>3ª Edizione Modena</b><span>4 – 6 giugno 2027 · Quota € 130 · T-shirt in regalo</span></div></div>
     <div class="fg">
@@ -940,7 +939,7 @@ document.getElementById('anno').addEventListener('change',e=>{const y=+e.target.
 document.querySelectorAll('input[name="_next"]').forEach(i=>{const hash=i.value.split('#')[1]||'grazie';if(location.protocol.startsWith('http'))i.value=location.origin+location.pathname+'#'+hash;});
 // ===== INVIO MODULI A GOOGLE (foglio + mail automatiche) =====
 // Incolla qui l'URL della app web di Google Apps Script (termina con /exec)
-const SCRIPT_URL = '';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxERbKo6kUV8MREvOf1AzHrTpoij_DDAcQxY5AAf2tT7xFOPoIlnTnRGJzL_1XOPjbSUg/exec';
 document.querySelectorAll('form[data-tipo]').forEach(f=>f.addEventListener('submit',async e=>{
  if(!SCRIPT_URL) return;                 // senza URL usa ancora il vecchio sistema
  e.preventDefault();
@@ -955,40 +954,6 @@ document.querySelectorAll('form[data-tipo]').forEach(f=>f.addEventListener('subm
  }catch(err){btn.innerHTML='Errore di connessione, riprova';setTimeout(()=>{btn.innerHTML=txt;},4000);}
  finally{btn.disabled=false;if(btn.innerHTML==='Invio in corso…')btn.innerHTML=txt;}
 }));
-// ===== MAIL AUTOMATICA ALL'ISCRITTO (solo vecchio sistema FormSubmit) =====
-// Modifica il testo qui. Segnaposto: {NOME} {GRUPPO} {TAGLIA} {RUOLO}
-const MAIL_ISCRIZIONE = `Ciao {NOME},
-
-è con piacere che accettiamo la tua richiesta e ti diamo il benvenuto alla nostra 3ª edizione dell'Handball Clinic, che si terrà a Modena dal 4 al 6 giugno 2027 presso il PalaMolza, in via Francesco Maria Molza 20.
-
-RIEPILOGO ISCRIZIONE
-Gruppo: {GRUPPO}
-Ruolo: {RUOLO}
-Taglia t-shirt: {TAGLIA}
-
-CONFERMA DELL'ISCRIZIONE
-Per confermare la richiesta non ti resta che inviare un acconto di 30,00 euro con bonifico:
-IBAN: IT92M0301503200000002573858
-Intestato a: Salvatore Onelli
-Causale: {NOME} - iscrizione Handball Clinic Modena
-
-Quota totale: 130,00 euro (acconto 30,00 euro + saldo 100,00 euro)
-
-IL PRIMO GIORNO
-Ti ricordiamo di arrivare al palazzetto almeno 30 minuti prima dell'inizio del Clinic per effettuare il check-in, consegnare il saldo di 100,00 euro e ricevere il kit regalo.
-Porta con te un pallone della taglia adatta alla tua categoria (non serve per i portieri).
-
-ALTRE INFORMAZIONI
-Eventuali pernottamenti sono a carico dei partecipanti. Sul nostro sito trovi le convenzioni per pranzi e cene e il programma degli allenamenti: www.handballclinic.it
-
-Restando a disposizione per qualsiasi chiarimento, ti salutiamo e ti aspettiamo a Modena!
-
-Giorgia
-Segreteria Handball Clinic`;
-document.getElementById('regform').addEventListener('submit',()=>{
- const f=document.getElementById('regform'),v=n=>(f.querySelector(`[name="${n}"]:checked`)||f.querySelector(`[name="${n}"]`)||{}).value||'';
- document.getElementById('autoresp').value=MAIL_ISCRIZIONE.replaceAll('{NOME}',v('Nome e cognome').trim()).replaceAll('{GRUPPO}',v('Gruppo')).replaceAll('{TAGLIA}',v('Taglia t-shirt')).replaceAll('{RUOLO}',v('Ruolo'));
-});
 // ===== FOTO RANDOM IN APERTURA (cartella img/) =====
 const HERO_FOTO = Array.from({length:16},(_,i)=>'img/clinic-'+String(i+1).padStart(2,'0')+'.jpg');
 (function(){
