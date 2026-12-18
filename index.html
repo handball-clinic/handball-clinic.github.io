@@ -521,6 +521,9 @@ footer h4{font-size:.85rem;font-weight:800;letter-spacing:1.2px}
 .cm-thumb{width:220px;flex:none;object-fit:cover;display:block}
 .cm-postimg{width:100%;max-height:520px;object-fit:cover;border-radius:12px;margin:4px 0 18px;display:block}
 @media(max-width:640px){.cm-card.has-img{flex-direction:column;gap:0}.cm-thumb{width:100%;height:180px}.cm-card.has-img .cm-cbody{padding:18px 20px}}
+.cm-fbtns{display:flex;gap:10px;flex-wrap:wrap}
+.cm-admin.editing{border-color:var(--acc);border-style:solid;background:#fffafa}
+.cm-adm-acts{display:flex;align-items:center;gap:16px;margin-top:18px}.cm-adm-acts .cm-del{margin:0}
 </style>
 </head>
 <body>
@@ -990,7 +993,7 @@ footer h4{font-size:.85rem;font-weight:800;letter-spacing:1.2px}
      </form>
     </div>
     <div class="cm-admin" id="cm-admin" hidden>
-     <h3>Nuovo argomento</h3>
+     <h3 id="cm-adm-title">Nuovo argomento</h3>
      <form id="cm-topic-form">
       <input type="text" name="title" placeholder="Titolo" maxlength="140" required>
       <div class="cm-imgup">
@@ -1002,7 +1005,7 @@ footer h4{font-size:.85rem;font-weight:800;letter-spacing:1.2px}
       </div>
       <div class="cm-ed cm-ed-l" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Testo dell'argomento" data-ph="Testo dell'argomento"></div>
       <textarea name="text" hidden></textarea>
-      <button class="btn" type="submit">Pubblica</button>
+      <div class="cm-fbtns"><button class="btn" type="submit" id="cm-pub-btn">Pubblica</button><button class="btn ghost-d" type="button" id="cm-cancel-edit" hidden>Annulla modifica</button></div>
      </form>
     </div>
     <div id="cm-list"></div>
@@ -1431,6 +1434,15 @@ else {
  $('cm-img-in').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return;
   try { topicImg = await shrink(f); const pv = $('cm-imgprev'); pv.querySelector('img').src = topicImg; pv.hidden = false; } catch (err) { alertBox('Immagine non valida.'); } e.target.value = ''; });
  $('cm-img-rm').addEventListener('click', () => { topicImg = ''; $('cm-imgprev').hidden = true; });
+ let editingId = null;
+ function endEdit(){ editingId = null; const f = $('cm-topic-form'); f.reset(); topicImg = ''; $('cm-imgprev').hidden = true;
+  $('cm-adm-title').textContent = 'Nuovo argomento'; $('cm-pub-btn').textContent = 'Pubblica'; $('cm-cancel-edit').hidden = true; $('cm-admin').classList.remove('editing'); }
+ async function startEdit(id){ const d = await FS.getDoc(FS.doc(db, 'topics', id)); if (!d.exists()) return; const t = d.data(); editingId = id;
+  const f = $('cm-topic-form'); f.title.value = t.title || ''; f.querySelector('.cm-ed').innerHTML = md(t.text || '');
+  topicImg = t.img || ''; const pv = $('cm-imgprev'); if (topicImg) { pv.querySelector('img').src = topicImg; pv.hidden = false; } else pv.hidden = true;
+  $('cm-adm-title').textContent = 'Modifica argomento'; $('cm-pub-btn').textContent = 'Salva modifiche'; $('cm-cancel-edit').hidden = false; $('cm-admin').classList.add('editing');
+  $('cm-admin').scrollIntoView({behavior:'smooth', block:'start'}); }
+ $('cm-cancel-edit').addEventListener('click', () => { const id = editingId; endEdit(); if (id) openTopic(id); });
  function renderBar(){
   $('cm-user').innerHTML = user
    ? `<span class="cm-avatar">${esc(name(user).charAt(0).toUpperCase())}</span><span>Ciao, <b>${esc(name(user))}</b>${user.emailVerified ? '' : ' · <em>conferma la tua email per commentare</em>'}</span>`
@@ -1465,6 +1477,7 @@ else {
    if (a === 'resend' && user) { await AU.sendEmailVerification(user); alertBox('Ti abbiamo inviato di nuovo l\'email di conferma.'); }
    if (a === 'reset') { const em = $('cm-email-form').email.value.trim(); if (!em) return msg('Scrivi la tua email e poi clicca di nuovo su "Password dimenticata?".'); await AU.sendPasswordResetEmail(auth, em); msg('Ti abbiamo inviato un\'email per reimpostare la password.', true); }
    if (a === 'open') openTopic(b.dataset.id);
+   if (a === 'edit-t' && openId) startEdit(openId);
    if (a === 'back') { openId = null; if (unsubC) unsubC(); $('cm-topic').hidden = true; $('cm-list').hidden = false; loadList(); }
    if (a === 'del-c' && confirmBox('Eliminare questo commento?')) await FS.deleteDoc(FS.doc(db, 'topics', openId, 'comments', b.dataset.id));
    if (a === 'del-t' && confirmBox('Eliminare questo argomento e i suoi commenti?')) {
@@ -1494,8 +1507,14 @@ else {
 
  $('cm-topic-form').addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target;
-  await FS.addDoc(FS.collection(db, 'topics'), { title: f.title.value.trim(), text: f.text.value.trim(), img: topicImg || '', author: name(user), uid: user.uid, createdAt: FS.serverTimestamp() });
-  f.reset(); topicImg = ''; $('cm-imgprev').hidden = true; loadList(); alertBox('Argomento pubblicato.');
+  if (editingId) {
+   const id = editingId;
+   await FS.updateDoc(FS.doc(db, 'topics', id), { title: f.title.value.trim(), text: f.text.value.trim(), img: topicImg || '', updatedAt: FS.serverTimestamp() });
+   endEdit(); alertBox('Modifiche salvate.'); openTopic(id);
+  } else {
+   await FS.addDoc(FS.collection(db, 'topics'), { title: f.title.value.trim(), text: f.text.value.trim(), img: topicImg || '', author: name(user), uid: user.uid, createdAt: FS.serverTimestamp() });
+   endEdit(); loadList(); alertBox('Argomento pubblicato.');
+  }
  });
 
  async function loadList(){
@@ -1512,7 +1531,7 @@ else {
   const d = await FS.getDoc(FS.doc(db, 'topics', id)); if (!d.exists()) { openId = null; return loadList(); }
   const t = d.data();
   box.innerHTML = `<button class="cm-back" data-cm="back">← Tutti gli argomenti</button>
-   <article class="cm-post"><span class="cm-date">${fmt(t.createdAt)}${t.author ? ' · ' + esc(t.author) : ''}</span><h2>${esc(t.title)}</h2>${t.img ? `<img class="cm-postimg" src="${t.img}" alt="${esc(t.title)}">` : ''}<div class="cm-text">${md(t.text)}</div>${isAdmin() ? '<button class="cm-del" data-cm="del-t">Elimina argomento</button>' : ''}</article>
+   <article class="cm-post"><span class="cm-date">${fmt(t.createdAt)}${t.author ? ' · ' + esc(t.author) : ''}${t.updatedAt ? ' · modificato il ' + fmt(t.updatedAt) : ''}</span><h2>${esc(t.title)}</h2>${t.img ? `<img class="cm-postimg" src="${t.img}" alt="${esc(t.title)}">` : ''}<div class="cm-text">${md(t.text)}</div>${isAdmin() ? '<div class="cm-adm-acts"><button class="btn ghost-d" data-cm="edit-t">Modifica</button><button class="cm-del" data-cm="del-t">Elimina argomento</button></div>' : ''}</article>
    <h3 class="cm-ch">Commenti</h3><div id="cm-comments" class="cm-comments"></div>
    ${canPost() ? `<form id="cm-c-form" class="cm-cform"><div class="cm-tb cm-tb-s"><button type="button" data-fmt="b" title="Grassetto"><b>B</b></button><button type="button" data-fmt="i" title="Corsivo"><i>I</i></button><button type="button" data-fmt="a" title="Link">Link</button></div><div class="cm-ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Il tuo commento" data-ph="Scrivi il tuo commento…"></div><textarea name="text" hidden></textarea><button class="btn" type="submit">Commenta</button></form>`
      : user ? '<div class="cm-note">Conferma la tua email (controlla la casella di posta) per poter commentare.</div>'
