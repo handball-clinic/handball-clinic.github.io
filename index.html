@@ -438,6 +438,51 @@ footer h4{font-size:.85rem;font-weight:800;letter-spacing:1.2px}
 .feat.why{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 24px;transition:transform .2s,box-shadow .2s}
 .feat.why:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(0,28,64,.12)}
 .feat.why h3{text-transform:none;letter-spacing:0;font-size:1.08rem;line-height:1.35;font-weight:700;margin:0;color:var(--navy);max-width:260px}
+/* Community */
+.cm{max-width:900px}
+.cm-setup,.cm-empty{background:#fff;border:1px solid #e3e8f0;border-radius:var(--r);padding:34px;text-align:center;color:var(--muted)}
+.cm-setup h3{color:var(--navy);margin-bottom:8px}
+.cm-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:#fff;border:1px solid #e3e8f0;border-radius:var(--r);padding:16px 20px;margin-bottom:24px}
+.cm-user{display:flex;align-items:center;gap:12px;color:var(--text)}.cm-user em{color:var(--acc);font-style:normal;font-size:.9rem}
+.cm-auth{display:flex;gap:10px;flex-wrap:wrap}
+.btn.ghost-d{background:transparent;color:var(--navy);border:2px solid var(--navy)}
+.cm-avatar{width:38px;height:38px;border-radius:50%;background:var(--navy);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.cm-login{position:relative;max-width:440px;margin:0 auto 30px;background:#fff;border:1px solid #e3e8f0;border-radius:var(--r);padding:30px;box-shadow:0 18px 40px rgba(0,28,64,.12)}
+.cm-login h3{color:var(--navy);text-align:center;margin-bottom:18px;font-size:1.15rem}
+.cm-x{position:absolute;right:14px;top:10px;border:0;background:none;font-size:1.6rem;color:var(--muted);cursor:pointer}
+.cm-google{width:100%;background:#fff;color:var(--text);border:1.5px solid #d3dbe8;display:flex;align-items:center;justify-content:center;gap:10px}
+.cm-or{text-align:center;margin:18px 0;position:relative;color:var(--muted);font-size:.85rem}.cm-or:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid #e3e8f0}.cm-or span{background:#fff;padding:0 10px;position:relative}
+#cm-email-form{display:flex;flex-direction:column;gap:12px}#cm-email-form label{display:flex;flex-direction:column;gap:5px;font-size:.88rem;font-weight:600;color:var(--navy)}
+#cm-email-form input,.cm-admin input,.cm-admin textarea,.cm-cform textarea{font:inherit;padding:12px 14px;border:1.5px solid #d3dbe8;border-radius:10px;width:100%;box-sizing:border-box}
+.cm-msg{min-height:1.2em;font-size:.88rem;color:var(--acc);margin:0}.cm-msg.ok{color:#1a7f37}
+.cm-switch{font-size:.85rem;text-align:center;margin:0}.cm-switch a{color:var(--navy)}
+.cm-admin{background:#fff;border:2px dashed #d3dbe8;border-radius:var(--r);padding:22px;margin-bottom:26px}.cm-admin h3{color:var(--navy);margin-bottom:12px;font-size:1rem}
+.cm-admin form{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.cm-grid{display:grid;gap:18px}
+.cm-card{display:block;text-align:left;width:100%;font:inherit;cursor:pointer;background:#fff;border:1px solid #e3e8f0;border-top:4px solid var(--acc);border-radius:var(--r);padding:22px 24px;transition:transform .2s,box-shadow .2s}
+.cm-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,28,64,.1)}
+.cm-card h3{color:var(--navy);font-size:1.2rem;margin:6px 0 8px;text-transform:none}
+.cm-card p{color:var(--muted);margin:0 0 12px;white-space:pre-line}
+.cm-date{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.cm-count{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--acc);font-size:.9rem}.cm-count .i{width:18px;height:18px}
+.cm-back{background:none;border:0;color:var(--navy);font:inherit;font-weight:700;cursor:pointer;padding:0;margin-bottom:16px}
+.cm-post{background:#fff;border:1px solid #e3e8f0;border-radius:var(--r);padding:28px}
+.cm-post h2{color:var(--navy);font-size:clamp(1.3rem,3vw,1.8rem);text-transform:none;margin:8px 0 14px}
+.cm-text{white-space:pre-line;line-height:1.65;color:var(--text)}
+.cm-ch{color:var(--navy);margin:30px 0 14px;font-size:1.1rem}
+.cm-comments{display:flex;flex-direction:column;gap:14px}
+.cm-c{display:flex;gap:12px;background:#fff;border:1px solid #e3e8f0;border-radius:14px;padding:14px 16px}.cm-c>div{flex:1;min-width:0}
+.cm-c-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}.cm-c-h b{color:var(--navy)}.cm-c-h span{font-size:.8rem;color:var(--muted)}
+.cm-del{margin-left:auto;background:none;border:0;color:var(--acc);font:inherit;font-size:.8rem;cursor:pointer}
+.cm-post .cm-del{margin-top:14px;padding:0}
+.cm-cform{display:flex;flex-direction:column;gap:10px;align-items:flex-end;margin-top:18px}
+.cm-note{margin-top:18px;background:#fff;border:1px solid #e3e8f0;border-radius:14px;padding:18px;text-align:center;color:var(--muted)}
+.cm-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:14px 22px;border-radius:12px;z-index:999;box-shadow:0 12px 30px rgba(0,0,0,.25);max-width:90%}
+.menu{margin-left:28px}
+@media(max-width:1280px) and (min-width:1101px){.menu{gap:15px}.menu>li>a:not(.btn){font-size:.76rem;letter-spacing:.4px}}
+.ck{position:fixed;left:16px;right:16px;bottom:16px;z-index:1000;max-width:760px;margin:0 auto;background:#fff;border:1px solid #e3e8f0;border-radius:16px;box-shadow:0 18px 44px rgba(0,28,64,.22);padding:18px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.ck[hidden]{display:none}.ck p{margin:0;flex:1 1 360px;font-size:.92rem;color:var(--text)}.ck a{color:var(--navy);font-weight:600}
+.ck-b{display:flex;gap:10px}.ck .btn{padding:10px 20px}
 </style>
 </head>
 <body>
@@ -461,6 +506,7 @@ footer h4{font-size:.85rem;font-weight:800;letter-spacing:1.2px}
    </li>
    <li><a href="#logistica">Logistica</a></li>
    <li><a href="#partners">Partners</a></li>
+   <li><a href="#community">Community</a></li>
    <li><a href="#contatti">Contatti</a></li>
    <li><a href="#iscrizione" class="btn">Iscriviti <span>→</span></a></li>
    <li class="mfoot"><p><a href="mailto:info@handballclinic.it">info@handballclinic.it</a></p><div class="social" id="social3"></div></li>
@@ -865,6 +911,49 @@ footer h4{font-size:.85rem;font-weight:800;letter-spacing:1.2px}
 </div>
 
 <!-- ================= FAQ ================= -->
+<!-- ================= COMMUNITY ================= -->
+<div class="page" id="p-community">
+ <div class="pagehero"><div class="wrap"><h1>Handball Clinic Community</h1><p>Argomenti, idee e confronto su tiro e parata da ala</p></div></div>
+ <section>
+  <div class="wrap cm">
+   <div class="cm-setup" id="cm-setup" hidden>
+    <h3>La Community sta arrivando</h3>
+    <p>Stiamo preparando lo spazio dove proporre argomenti e confrontarci. Torna a trovarci presto!</p>
+   </div>
+   <div id="cm-app" hidden>
+    <div class="cm-bar">
+     <div class="cm-user" id="cm-user"></div>
+     <div class="cm-auth" id="cm-auth"></div>
+    </div>
+    <div class="cm-login" id="cm-login" hidden>
+     <button class="cm-x" type="button" data-cm="close-login" aria-label="Chiudi">×</button>
+     <h3 id="cm-login-title">Accedi alla Community</h3>
+     <button class="btn cm-google" type="button" data-cm="google"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 01-2.4 3.7v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9h-4v3.1A12 12 0 0012 24z"/><path fill="#FBBC05" d="M5.4 14.4a7.2 7.2 0 010-4.6V6.7h-4a12 12 0 000 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 001.4 6.7l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg>Continua con Google</button>
+     <div class="cm-or"><span>oppure con email</span></div>
+     <form id="cm-email-form" autocomplete="on">
+      <label class="cm-signup-only" hidden>Nome e cognome<input type="text" name="name" maxlength="60" autocomplete="name"></label>
+      <label>Email<input type="email" name="email" required autocomplete="email"></label>
+      <label>Password<input type="password" name="password" required minlength="6" autocomplete="current-password"></label>
+      <button class="btn" type="submit" id="cm-email-btn">Accedi</button>
+      <p class="cm-msg" id="cm-login-msg" role="status"></p>
+      <p class="cm-switch"><a href="#" data-cm="toggle-signup" id="cm-toggle">Non hai un account? Registrati</a> · <a href="#" data-cm="reset">Password dimenticata?</a></p>
+     </form>
+    </div>
+    <div class="cm-admin" id="cm-admin" hidden>
+     <h3>Nuovo argomento</h3>
+     <form id="cm-topic-form">
+      <input type="text" name="title" placeholder="Titolo" maxlength="140" required>
+      <textarea name="text" rows="6" placeholder="Testo dell'argomento" maxlength="8000" required></textarea>
+      <button class="btn" type="submit">Pubblica</button>
+     </form>
+    </div>
+    <div id="cm-list"></div>
+    <div id="cm-topic" hidden></div>
+   </div>
+  </div>
+ </section>
+</div>
+
 <div class="page" id="p-faq">
  <div class="pagehero"><div class="wrap"><h1>Domande frequenti</h1><p>Tutto quello che c'è da sapere prima di iscriversi</p></div></div>
  <section>
@@ -977,12 +1066,13 @@ footer h4{font-size:.85rem;font-weight:800;letter-spacing:1.2px}
  <div class="pagehero"><div class="wrap"><h1>Privacy Policy</h1></div></div>
  <section><div class="wrap prose" style="max-width:800px">
   <p><b>Titolare del trattamento:</b> Handball Clinic – info@handballclinic.it</p>
-  <p><b>Dati raccolti:</b> nome, email e contenuto del messaggio inviati tramite il modulo di contatto o l'iscrizione alla newsletter.</p>
-  <p><b>Finalità:</b> rispondere alle richieste, gestire le iscrizioni agli eventi e inviare comunicazioni sulle prossime edizioni a chi si iscrive alla newsletter.</p>
-  <p><b>Modalità:</b> i moduli sono gestiti tramite il servizio FormSubmit, che inoltra i dati via email. I dati non vengono ceduti a terzi per scopi commerciali.</p>
-  <p><b>Conservazione:</b> per il tempo necessario a gestire la richiesta o fino alla richiesta di cancellazione.</p>
-  <p><b>Diritti:</b> puoi chiedere accesso, rettifica o cancellazione dei tuoi dati scrivendo a info@handballclinic.it.</p>
-  <p><b>Cookie:</b> il sito non usa cookie di profilazione. I video YouTube sono incorporati in modalità privacy avanzata.</p>
+  <p><b>Dati raccolti:</b> i dati inseriti nei moduli di iscrizione e di contatto (nome, email, telefono, club, anno di nascita, taglia, ruolo, messaggio) e l'email lasciata per la newsletter. Per chi si registra alla Community: nome, email e commenti pubblicati.</p>
+  <p><b>Finalità:</b> gestire le iscrizioni agli eventi e i pagamenti, rispondere alle richieste, inviare comunicazioni sulle prossime edizioni a chi si iscrive alla newsletter, permettere la partecipazione alla Community.</p>
+  <p><b>Modalità e servizi usati:</b> i moduli sono gestiti con Google Apps Script e i dati vengono salvati in un foglio Google riservato. La Community usa Google Firebase (autenticazione e archiviazione dei commenti). I dati non vengono ceduti a terzi per scopi commerciali.</p>
+  <p><b>Community:</b> il nome e i commenti pubblicati sono visibili a tutti i visitatori del sito; l'email non viene mai mostrata. Puoi cancellare i tuoi commenti in qualsiasi momento.</p>
+  <p><b>Conservazione:</b> per il tempo necessario a gestire la richiesta o l'iscrizione, oppure fino alla richiesta di cancellazione.</p>
+  <p><b>Diritti:</b> puoi chiedere accesso, rettifica o cancellazione dei tuoi dati, compreso l'account della Community, scrivendo a info@handballclinic.it.</p>
+  <p><b>Statistiche e cookie:</b> usiamo Cloudflare Web Analytics, che conta le visite in forma anonima e senza cookie. Solo se lo accetti dal banner, usiamo anche Google Analytics, che installa cookie statistici con indirizzo IP anonimizzato; puoi cambiare scelta in ogni momento da "Preferenze cookie" in fondo alla pagina. I video YouTube sono incorporati in modalità privacy avanzata e si caricano solo quando premi play.</p>
  </div></section>
 </div>
 
@@ -1002,7 +1092,7 @@ footer h4{font-size:.85rem;font-weight:800;letter-spacing:1.2px}
    </div>
    <div class="fmenu">
     <h4>Info</h4>
-    <ul><li><a href="#logistica">Logistica</a></li><li><a href="#partners">Partners</a></li><li><a href="#contatti">Contatti</a></li><li><a href="#faq">FAQ</a></li></ul>
+    <ul><li><a href="#logistica">Logistica</a></li><li><a href="#partners">Partners</a></li><li><a href="#community">Community</a></li><li><a href="#contatti">Contatti</a></li><li><a href="#faq">FAQ</a></li></ul>
    </div>
    <div class="fnews">
     <h4>Newsletter</h4>
@@ -1018,7 +1108,7 @@ footer h4{font-size:.85rem;font-weight:800;letter-spacing:1.2px}
    </div>
   </div>
   <div class="fbottom">
-   <div class="fcopy"><span>© <span id="y"></span> Handball Clinic</span><span class="dot">·</span><a href="#privacy">Privacy Policy</a></div>
+   <div class="fcopy"><span>© <span id="y"></span> Handball Clinic</span><span class="dot">·</span><a href="#privacy">Privacy Policy</a><span class="dot">·</span><a href="#" onclick="window.hcCookie&&hcCookie();return false">Preferenze cookie</a></div>
    <a class="fpartner" href="https://revosanalyst.com/" target="_blank" rel="noopener" aria-label="Revos, partner tecnico per la video analisi sportiva"><span>Partner tecnico</span><img data-revos-t alt="Revos" loading="lazy"></a>
   </div>
  </div>
@@ -1164,7 +1254,7 @@ function toggleMenu(force){const m=document.querySelector('.menu'),b=document.qu
 addEventListener('scroll',()=>document.getElementById('hdr').classList.toggle('scrolled',scrollY>40),{passive:true});
 document.getElementById('y').textContent = new Date().getFullYear();
 // ===== ROUTER =====
-const PAGES=['home','news','logistica','iscrizione','obiettivo','edizioni','modena','ferrara','gaeta','partners','contatti','faq','grazie','iscrizione-inviata','privacy'];
+const PAGES=['home','news','logistica','iscrizione','obiettivo','edizioni','modena','ferrara','gaeta','partners','contatti','faq','community','grazie','iscrizione-inviata','privacy'];
 function route(){
  let p=(location.hash||'#home').slice(1);
  if(!PAGES.includes(p)){ if(document.querySelector('.page.show')) return; p='home'; }
@@ -1175,6 +1265,157 @@ function route(){
 }
 addEventListener('hashchange',route);route();
 </script>
+<div class="ck" id="ck" hidden role="dialog" aria-live="polite" aria-label="Preferenze cookie">
+ <p>Usiamo cookie di <b>Google Analytics</b> per capire come viene usato il sito e migliorarlo. Puoi accettarli o rifiutarli: il sito funziona comunque. <a href="#privacy">Privacy Policy</a></p>
+ <div class="ck-b"><button class="btn ghost-d" type="button" id="ck-no">Rifiuta</button><button class="btn" type="button" id="ck-yes">Accetta</button></div>
+</div>
+<script>
+/* ====== Google Analytics con consenso ====== */
+var GA_ID = 'G-FKPML3M4DY'; /* es. 'G-XXXXXXXXXX' (measurementId del firebaseConfig) */
+(function(){
+ var KEY='hc_cookie_consent';
+ function loadGA(){ if(!GA_ID||window.__ga) return; window.__ga=1;
+  var sc=document.createElement('script'); sc.async=true; sc.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID; document.head.appendChild(sc);
+  window.dataLayer=window.dataLayer||[]; window.gtag=function(){dataLayer.push(arguments);}; gtag('js',new Date()); gtag('config',GA_ID,{anonymize_ip:true});
+  addEventListener('hashchange',function(){ gtag('event','page_view',{page_path:'/'+(location.hash||'#home').slice(1),page_title:document.title}); });
+ }
+ var box=document.getElementById('ck'), v=null; try{v=localStorage.getItem(KEY);}catch(e){}
+ if(!GA_ID) return;
+ if(v==='yes') loadGA(); else if(v!=='no') box.hidden=false;
+ document.getElementById('ck-yes').onclick=function(){ try{localStorage.setItem(KEY,'yes');}catch(e){} box.hidden=true; loadGA(); };
+ document.getElementById('ck-no').onclick=function(){ try{localStorage.setItem(KEY,'no');}catch(e){} box.hidden=true; };
+ window.hcCookie=function(){ box.hidden=false; };
+})();
+</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ce5cd8c894f9408b8aef1a39e507aa95"}'></script><!-- End Cloudflare Web Analytics -->
+<script type="module">
+/* ====== HANDBALL CLINIC COMMUNITY (Firebase) ======
+   Incolla qui sotto la configurazione del progetto Firebase (Impostazioni progetto → Le tue app → Config). */
+const FB_CONFIG = {
+  apiKey: "AIzaSyC1imkx01l2gwTOxZAmWxAbWU7J6u_2CZo",
+  authDomain: "handball-clinic.firebaseapp.com",
+  projectId: "handball-clinic",
+  storageBucket: "handball-clinic.firebasestorage.app",
+  messagingSenderId: "506630818640",
+  appId: "1:506630818640:web:1517c6ab0d188fd15dfa55"
+};
+const ADMIN_EMAILS = ['tore.online@gmail.com'];
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = ts => ts && ts.toDate ? ts.toDate().toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}) : '';
+const fmtT = ts => ts && ts.toDate ? ts.toDate().toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : 'adesso';
+if (!FB_CONFIG) { $('cm-setup').hidden = false; }
+else {
+ const V = '10.12.2', B = `https://www.gstatic.com/firebasejs/${V}/`;
+ const { initializeApp } = await import(B + 'firebase-app.js');
+ const AU = await import(B + 'firebase-auth.js');
+ const FS = await import(B + 'firebase-firestore.js');
+ const app = initializeApp(FB_CONFIG);
+ const auth = AU.getAuth(app); auth.languageCode = 'it';
+ const db = FS.getFirestore(app);
+ $('cm-app').hidden = false;
+ let user = null, signup = false, openId = null, unsubC = null;
+ const isAdmin = () => !!(user && user.emailVerified && ADMIN_EMAILS.includes(user.email));
+ const canPost = () => !!(user && user.emailVerified);
+ const name = u => u.displayName || (u.email || '').split('@')[0];
+
+ function renderBar(){
+  $('cm-user').innerHTML = user
+   ? `<span class="cm-avatar">${esc(name(user).charAt(0).toUpperCase())}</span><span>Ciao, <b>${esc(name(user))}</b>${user.emailVerified ? '' : ' · <em>conferma la tua email per commentare</em>'}</span>`
+   : `<span>Accedi per partecipare e commentare gli argomenti.</span>`;
+  $('cm-auth').innerHTML = user
+   ? `${user.emailVerified ? '' : '<button class="btn ghost-d" data-cm="resend">Reinvia email</button>'}<button class="btn ghost-d" data-cm="logout">Esci</button>`
+   : `<button class="btn" data-cm="open-login">Accedi / Registrati</button>`;
+  $('cm-admin').hidden = !isAdmin();
+ }
+ function setSignup(v){
+  signup = v;
+  document.querySelectorAll('.cm-signup-only').forEach(e => e.hidden = !v);
+  $('cm-login-title').textContent = v ? 'Registrati alla Community' : 'Accedi alla Community';
+  $('cm-email-btn').textContent = v ? 'Crea account' : 'Accedi';
+  $('cm-toggle').textContent = v ? 'Hai già un account? Accedi' : 'Non hai un account? Registrati';
+  $('cm-login-msg').textContent = '';
+ }
+ const ERR = {'auth/invalid-credential':'Email o password non corretti.','auth/wrong-password':'Password non corretta.','auth/user-not-found':'Nessun account con questa email.','auth/email-already-in-use':'Questa email è già registrata: accedi.','auth/weak-password':'La password deve avere almeno 6 caratteri.','auth/invalid-email':'Email non valida.','auth/popup-closed-by-user':'Accesso annullato.','auth/account-exists-with-different-credential':'Questa email è già collegata a un altro metodo di accesso.'};
+ const msg = (t, ok) => { const m = $('cm-login-msg'); m.textContent = t; m.classList.toggle('ok', !!ok); };
+
+ AU.onAuthStateChanged(auth, u => { user = u; renderBar(); if (u) $('cm-login').hidden = true; if (openId) openTopic(openId, true); else loadList(); });
+
+ document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-cm]'); if (!b) return;
+  const a = b.dataset.cm; if (b.tagName === 'A') e.preventDefault();
+  try {
+   if (a === 'open-login') { setSignup(false); $('cm-login').hidden = false; $('cm-login').scrollIntoView({behavior:'smooth',block:'center'}); }
+   if (a === 'close-login') $('cm-login').hidden = true;
+   if (a === 'toggle-signup') setSignup(!signup);
+   if (a === 'google') await AU.signInWithPopup(auth, new AU.GoogleAuthProvider());
+   if (a === 'logout') await AU.signOut(auth);
+   if (a === 'resend' && user) { await AU.sendEmailVerification(user); alertBox('Ti abbiamo inviato di nuovo l\'email di conferma.'); }
+   if (a === 'reset') { const em = $('cm-email-form').email.value.trim(); if (!em) return msg('Scrivi la tua email e poi clicca di nuovo su "Password dimenticata?".'); await AU.sendPasswordResetEmail(auth, em); msg('Ti abbiamo inviato un\'email per reimpostare la password.', true); }
+   if (a === 'open') openTopic(b.dataset.id);
+   if (a === 'back') { openId = null; if (unsubC) unsubC(); $('cm-topic').hidden = true; $('cm-list').hidden = false; loadList(); }
+   if (a === 'del-c' && confirmBox('Eliminare questo commento?')) await FS.deleteDoc(FS.doc(db, 'topics', openId, 'comments', b.dataset.id));
+   if (a === 'del-t' && confirmBox('Eliminare questo argomento e i suoi commenti?')) {
+    const cs = await FS.getDocs(FS.collection(db, 'topics', openId, 'comments'));
+    await Promise.all(cs.docs.map(d => FS.deleteDoc(d.ref)));
+    await FS.deleteDoc(FS.doc(db, 'topics', openId)); openId = null; $('cm-topic').hidden = true; $('cm-list').hidden = false; loadList();
+   }
+  } catch (err) { msg(ERR[err.code] || 'Si è verificato un errore. Riprova.'); console.warn(err); }
+ });
+ function confirmBox(t){ return window.confirm(t); }
+ function alertBox(t){ const m = document.createElement('div'); m.className = 'cm-toast'; m.textContent = t; document.body.appendChild(m); setTimeout(() => m.remove(), 4000); }
+
+ $('cm-email-form').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target; const em = f.email.value.trim(), pw = f.password.value;
+  try {
+   if (signup) {
+    const nm = f.name.value.trim(); if (!nm) return msg('Scrivi nome e cognome.');
+    const c = await AU.createUserWithEmailAndPassword(auth, em, pw);
+    await AU.updateProfile(c.user, { displayName: nm });
+    await AU.sendEmailVerification(c.user);
+    user = auth.currentUser; renderBar();
+    alertBox('Account creato! Controlla la tua email e conferma l\'indirizzo per poter commentare.');
+   } else await AU.signInWithEmailAndPassword(auth, em, pw);
+   f.reset();
+  } catch (err) { msg(ERR[err.code] || 'Si è verificato un errore. Riprova.'); }
+ });
+
+ $('cm-topic-form').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target;
+  await FS.addDoc(FS.collection(db, 'topics'), { title: f.title.value.trim(), text: f.text.value.trim(), author: name(user), uid: user.uid, createdAt: FS.serverTimestamp() });
+  f.reset(); loadList(); alertBox('Argomento pubblicato.');
+ });
+
+ async function loadList(){
+  const list = $('cm-list');
+  const snap = await FS.getDocs(FS.query(FS.collection(db, 'topics'), FS.orderBy('createdAt', 'desc')));
+  if (snap.empty) { list.innerHTML = '<div class="cm-empty">Ancora nessun argomento. A breve i primi temi di discussione!</div>'; return; }
+  const counts = await Promise.all(snap.docs.map(d => FS.getCountFromServer(FS.collection(db, 'topics', d.id, 'comments')).then(r => r.data().count).catch(() => 0)));
+  list.innerHTML = '<div class="cm-grid">' + snap.docs.map((d, i) => { const t = d.data(); const ex = t.text.length > 180 ? t.text.slice(0, 180) + '…' : t.text;
+   return `<button class="cm-card" data-cm="open" data-id="${d.id}"><span class="cm-date">${fmt(t.createdAt)}</span><h3>${esc(t.title)}</h3><p>${esc(ex)}</p><span class="cm-count"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a1 1 0 011 1v10a1 1 0 01-1 1H9l-5 4v-4H4a1 1 0 01-1-1V6a1 1 0 011-1z"/></svg>${counts[i]} ${counts[i] === 1 ? 'commento' : 'commenti'} · Partecipa →</span></button>`; }).join('') + '</div>';
+ }
+
+ async function openTopic(id, refresh){
+  openId = id; const box = $('cm-topic');
+  const d = await FS.getDoc(FS.doc(db, 'topics', id)); if (!d.exists()) { openId = null; return loadList(); }
+  const t = d.data();
+  box.innerHTML = `<button class="cm-back" data-cm="back">← Tutti gli argomenti</button>
+   <article class="cm-post"><span class="cm-date">${fmt(t.createdAt)}${t.author ? ' · ' + esc(t.author) : ''}</span><h2>${esc(t.title)}</h2><div class="cm-text">${esc(t.text)}</div>${isAdmin() ? '<button class="cm-del" data-cm="del-t">Elimina argomento</button>' : ''}</article>
+   <h3 class="cm-ch">Commenti</h3><div id="cm-comments" class="cm-comments"></div>
+   ${canPost() ? `<form id="cm-c-form" class="cm-cform"><textarea name="text" rows="3" maxlength="2000" placeholder="Scrivi il tuo commento…" required></textarea><button class="btn" type="submit">Commenta</button></form>`
+     : user ? '<div class="cm-note">Conferma la tua email (controlla la casella di posta) per poter commentare.</div>'
+     : '<div class="cm-note"><button class="btn" data-cm="open-login">Accedi per commentare</button></div>'}`;
+  $('cm-list').hidden = true; box.hidden = false; if (!refresh) box.scrollIntoView({behavior:'smooth'});
+  const f = $('cm-c-form');
+  if (f) f.addEventListener('submit', async e => { e.preventDefault(); const txt = f.text.value.trim(); if (!txt) return;
+   await FS.addDoc(FS.collection(db, 'topics', id, 'comments'), { text: txt, name: name(user), uid: user.uid, createdAt: FS.serverTimestamp() }); f.reset(); });
+  if (unsubC) unsubC();
+  unsubC = FS.onSnapshot(FS.query(FS.collection(db, 'topics', id, 'comments'), FS.orderBy('createdAt', 'asc')), s => {
+   $('cm-comments').innerHTML = s.empty ? '<p class="cm-empty">Nessun commento: scrivi tu il primo!</p>' : s.docs.map(c => { const x = c.data(); const mine = user && (x.uid === user.uid || isAdmin());
+    return `<div class="cm-c"><span class="cm-avatar">${esc((x.name || '?').charAt(0).toUpperCase())}</span><div><div class="cm-c-h"><b>${esc(x.name)}</b><span>${fmtT(x.createdAt)}</span>${mine ? `<button class="cm-del" data-cm="del-c" data-id="${c.id}">Elimina</button>` : ''}</div><div class="cm-text">${esc(x.text)}</div></div></div>`; }).join('');
+  });
+ }
+}
+</script>
 </body>
 </html>
