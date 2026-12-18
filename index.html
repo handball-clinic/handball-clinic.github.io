@@ -524,6 +524,19 @@ footer h4{font-size:.85rem;font-weight:800;letter-spacing:1.2px}
 .cm-fbtns{display:flex;gap:10px;flex-wrap:wrap}
 .cm-admin.editing{border-color:var(--acc);border-style:solid;background:#fffafa}
 .cm-adm-acts{display:flex;align-items:center;gap:16px;margin-top:18px}.cm-adm-acts .cm-del{margin:0}
+.cm-tagin{width:100%;display:flex;flex-direction:column;gap:8px}
+.cm-tagsugg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.8rem;color:var(--muted)}
+.cm-filter{display:flex;flex-direction:column;gap:14px;margin-bottom:22px}
+.cm-search{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #d3dbe8;border-radius:12px;padding:0 14px}
+.cm-search .i{width:20px;height:20px;color:var(--muted);flex:none}.cm-search input{flex:1;border:0;outline:0;font:inherit;padding:12px 0;background:transparent}
+.cm-tags{display:flex;flex-wrap:wrap;gap:8px}
+.cm-tag{font:inherit;font-size:.82rem;font-weight:600;padding:5px 12px;border-radius:999px;border:1.5px solid #d3dbe8;background:#fff;color:var(--navy);cursor:pointer;transition:all .15s}
+.cm-tag:hover{border-color:var(--navy)}.cm-tag.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.cm-tag small{opacity:.6;font-weight:700;margin-left:2px}
+.cm-tags-s{margin:0 0 12px}.cm-tags-s .cm-tag{font-size:.75rem;padding:3px 10px}
+.cm-tags-post{margin-top:18px}
+.cm-linkbtn{background:none;border:0;color:var(--acc);font:inherit;font-weight:700;cursor:pointer}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -1000,6 +1013,10 @@ footer h4{font-size:.85rem;font-weight:800;letter-spacing:1.2px}
        <label class="cm-imgbtn"><input type="file" accept="image/*" id="cm-img-in" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg><span>Aggiungi immagine</span></label>
        <div class="cm-imgprev" id="cm-imgprev" hidden><img alt="Anteprima immagine"><button type="button" id="cm-img-rm">Rimuovi</button></div>
       </div>
+      <div class="cm-tagin">
+       <input type="text" name="tags" placeholder="Tag separati da virgola (es. tiro, portieri, tecnica)" maxlength="200" autocomplete="off">
+       <div class="cm-tagsugg" id="cm-tagsugg"></div>
+      </div>
       <div class="cm-tb" role="toolbar" aria-label="Formattazione">
        <button type="button" data-fmt="b" title="Grassetto"><b>B</b></button><button type="button" data-fmt="i" title="Corsivo"><i>I</i></button><button type="button" data-fmt="u" title="Sottolineato"><u>U</u></button><button type="button" data-fmt="h" title="Titoletto">H</button><button type="button" data-fmt="ul" title="Elenco puntato">• Elenco</button><button type="button" data-fmt="a" title="Link">Link</button>
       </div>
@@ -1007,6 +1024,10 @@ footer h4{font-size:.85rem;font-weight:800;letter-spacing:1.2px}
       <textarea name="text" hidden></textarea>
       <div class="cm-fbtns"><button class="btn" type="submit" id="cm-pub-btn">Pubblica</button><button class="btn ghost-d" type="button" id="cm-cancel-edit" hidden>Annulla modifica</button></div>
      </form>
+    </div>
+    <div class="cm-filter" id="cm-filter" hidden>
+     <div class="cm-search"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="cm-q" placeholder="Cerca un argomento…" aria-label="Cerca un argomento"></div>
+     <div class="cm-tags" id="cm-tagbar"></div>
     </div>
     <div id="cm-list"></div>
     <div id="cm-topic" hidden></div>
@@ -1438,7 +1459,7 @@ else {
  function endEdit(){ editingId = null; const f = $('cm-topic-form'); f.reset(); topicImg = ''; $('cm-imgprev').hidden = true;
   $('cm-adm-title').textContent = 'Nuovo argomento'; $('cm-pub-btn').textContent = 'Pubblica'; $('cm-cancel-edit').hidden = true; $('cm-admin').classList.remove('editing'); }
  async function startEdit(id){ const d = await FS.getDoc(FS.doc(db, 'topics', id)); if (!d.exists()) return; const t = d.data(); editingId = id;
-  const f = $('cm-topic-form'); f.title.value = t.title || ''; f.querySelector('.cm-ed').innerHTML = md(t.text || '');
+  const f = $('cm-topic-form'); f.title.value = t.title || ''; f.tags.value = (t.tags || []).join(', '); f.querySelector('.cm-ed').innerHTML = md(t.text || '');
   topicImg = t.img || ''; const pv = $('cm-imgprev'); if (topicImg) { pv.querySelector('img').src = topicImg; pv.hidden = false; } else pv.hidden = true;
   $('cm-adm-title').textContent = 'Modifica argomento'; $('cm-pub-btn').textContent = 'Salva modifiche'; $('cm-cancel-edit').hidden = false; $('cm-admin').classList.add('editing');
   $('cm-admin').scrollIntoView({behavior:'smooth', block:'start'}); }
@@ -1476,6 +1497,7 @@ else {
    if (a === 'logout') await AU.signOut(auth);
    if (a === 'resend' && user) { await AU.sendEmailVerification(user); alertBox('Ti abbiamo inviato di nuovo l\'email di conferma.'); }
    if (a === 'reset') { const em = $('cm-email-form').email.value.trim(); if (!em) return msg('Scrivi la tua email e poi clicca di nuovo su "Password dimenticata?".'); await AU.sendPasswordResetEmail(auth, em); msg('Ti abbiamo inviato un\'email per reimpostare la password.', true); }
+   if (a === 'tag') { activeTag = b.dataset.tag || ''; searchQ = ''; const q = $('cm-q'); if (q) q.value = ''; if (openId) { openId = null; if (unsubC) unsubC(); $('cm-topic').hidden = true; $('cm-list').hidden = false; $('cm-filter').hidden = false; } renderList(); $('cm-filter').scrollIntoView({behavior:'smooth', block:'start'}); return; }
    if (a === 'open') openTopic(b.dataset.id);
    if (a === 'edit-t' && openId) startEdit(openId);
    if (a === 'back') { openId = null; if (unsubC) unsubC(); $('cm-topic').hidden = true; $('cm-list').hidden = false; loadList(); }
@@ -1509,34 +1531,53 @@ else {
   e.preventDefault(); const f = e.target;
   if (editingId) {
    const id = editingId;
-   await FS.updateDoc(FS.doc(db, 'topics', id), { title: f.title.value.trim(), text: f.text.value.trim(), img: topicImg || '', updatedAt: FS.serverTimestamp() });
+   await FS.updateDoc(FS.doc(db, 'topics', id), { title: f.title.value.trim(), text: f.text.value.trim(), img: topicImg || '', tags: normTags(f.tags.value), updatedAt: FS.serverTimestamp() });
    endEdit(); alertBox('Modifiche salvate.'); openTopic(id);
   } else {
-   await FS.addDoc(FS.collection(db, 'topics'), { title: f.title.value.trim(), text: f.text.value.trim(), img: topicImg || '', author: name(user), uid: user.uid, createdAt: FS.serverTimestamp() });
+   await FS.addDoc(FS.collection(db, 'topics'), { title: f.title.value.trim(), text: f.text.value.trim(), img: topicImg || '', tags: normTags(f.tags.value), author: name(user), uid: user.uid, createdAt: FS.serverTimestamp() });
    endEdit(); loadList(); alertBox('Argomento pubblicato.');
   }
  });
 
+ let allTopics = [], activeTag = '', searchQ = '';
+ const normTags = v => Array.from(new Set(String(v || '').split(',').map(x => x.trim().toLowerCase().replace(/^#/, '')).filter(Boolean))).slice(0, 10);
+ const tagChip = (tg, on) => `<button type="button" class="cm-tag${on ? ' on' : ''}" data-cm="tag" data-tag="${esc(tg)}">#${esc(tg)}</button>`;
  async function loadList(){
-  const list = $('cm-list');
   const snap = await FS.getDocs(FS.query(FS.collection(db, 'topics'), FS.orderBy('createdAt', 'desc')));
-  if (snap.empty) { list.innerHTML = '<div class="cm-empty">Ancora nessun argomento. A breve i primi temi di discussione!</div>'; return; }
   const counts = await Promise.all(snap.docs.map(d => FS.getCountFromServer(FS.collection(db, 'topics', d.id, 'comments')).then(r => r.data().count).catch(() => 0)));
-  list.innerHTML = '<div class="cm-grid">' + snap.docs.map((d, i) => { const t = d.data(); const pt = plain(t.text); const ex = pt.length > 180 ? pt.slice(0, 180) + '…' : pt;
-   return `<button class="cm-card${t.img ? ' has-img' : ''}" data-cm="open" data-id="${d.id}">${t.img ? `<img class="cm-thumb" src="${t.img}" alt="">` : ''}<span class="cm-cbody"><span class="cm-date">${fmt(t.createdAt)}</span><h3>${esc(t.title)}</h3><p>${esc(ex)}</p><span class="cm-count"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a1 1 0 011 1v10a1 1 0 01-1 1H9l-5 4v-4H4a1 1 0 01-1-1V6a1 1 0 011-1z"/></svg>${counts[i]} ${counts[i] === 1 ? 'commento' : 'commenti'} · Partecipa →</span></span></button>`; }).join('') + '</div>';
+  allTopics = snap.docs.map((d, i) => ({ id: d.id, ...d.data(), n: counts[i] }));
+  renderTagSugg(); renderList();
  }
+ function allTagCounts(){ const m = {}; allTopics.forEach(t => (t.tags || []).forEach(g => m[g] = (m[g] || 0) + 1)); return Object.entries(m).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); }
+ function renderTagSugg(){ const box = $('cm-tagsugg'); if (!box) return; const tc = allTagCounts(); box.innerHTML = tc.length ? '<span>Tag usati:</span>' + tc.map(([g]) => `<button type="button" class="cm-tag" data-addtag="${esc(g)}">#${esc(g)}</button>`).join('') : ''; }
+ function renderList(){
+  const list = $('cm-list'), bar = $('cm-tagbar');
+  if (!allTopics.length) { $('cm-filter').hidden = true; list.innerHTML = '<div class="cm-empty">Ancora nessun argomento. A breve i primi temi di discussione!</div>'; return; }
+  $('cm-filter').hidden = !!openId;
+  const tc = allTagCounts();
+  bar.innerHTML = tc.length ? `<button type="button" class="cm-tag${activeTag ? '' : ' on'}" data-cm="tag" data-tag="">Tutti</button>` + tc.map(([g, n]) => tagChip(g, g === activeTag).replace('</button>', ` <small>${n}</small></button>`)).join('') : '';
+  const q = searchQ.toLowerCase();
+  const rows = allTopics.filter(t => (!activeTag || (t.tags || []).includes(activeTag)) && (!q || (t.title + ' ' + plain(t.text) + ' ' + (t.tags || []).join(' ')).toLowerCase().includes(q)));
+  if (!rows.length) { list.innerHTML = '<div class="cm-empty">Nessun argomento trovato.' + (activeTag || q ? ' <button class="cm-linkbtn" data-cm="tag" data-tag="">Mostra tutti</button>' : '') + '</div>'; return; }
+  list.innerHTML = '<div class="cm-grid">' + rows.map(t => { const pt = plain(t.text); const ex = pt.length > 180 ? pt.slice(0, 180) + '…' : pt;
+   return `<div class="cm-card${t.img ? ' has-img' : ''}" data-cm="open" data-id="${t.id}" role="link" tabindex="0">${t.img ? `<img class="cm-thumb" src="${t.img}" alt="">` : ''}<span class="cm-cbody"><span class="cm-date">${fmt(t.createdAt)}</span><h3>${esc(t.title)}</h3><p>${esc(ex)}</p>${(t.tags || []).length ? `<span class="cm-tags cm-tags-s">${t.tags.map(g => tagChip(g, g === activeTag)).join('')}</span>` : ''}<span class="cm-count"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a1 1 0 011 1v10a1 1 0 01-1 1H9l-5 4v-4H4a1 1 0 01-1-1V6a1 1 0 011-1z"/></svg>${t.n} ${t.n === 1 ? 'commento' : 'commenti'} · Partecipa →</span></span></div>`; }).join('') + '</div>';
+ }
+ $('cm-q').addEventListener('input', e => { searchQ = e.target.value.trim(); renderList(); });
+ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('cm-card')) e.target.click(); });
+ document.addEventListener('click', e => { const b = e.target.closest('[data-addtag]'); if (!b) return; e.preventDefault(); const inp = $('cm-topic-form').tags; const cur = normTags(inp.value); if (!cur.includes(b.dataset.addtag)) cur.push(b.dataset.addtag); inp.value = cur.join(', '); });
+
 
  async function openTopic(id, refresh){
   openId = id; const box = $('cm-topic');
   const d = await FS.getDoc(FS.doc(db, 'topics', id)); if (!d.exists()) { openId = null; return loadList(); }
   const t = d.data();
   box.innerHTML = `<button class="cm-back" data-cm="back">← Tutti gli argomenti</button>
-   <article class="cm-post"><span class="cm-date">${fmt(t.createdAt)}${t.author ? ' · ' + esc(t.author) : ''}${t.updatedAt ? ' · modificato il ' + fmt(t.updatedAt) : ''}</span><h2>${esc(t.title)}</h2>${t.img ? `<img class="cm-postimg" src="${t.img}" alt="${esc(t.title)}">` : ''}<div class="cm-text">${md(t.text)}</div>${isAdmin() ? '<div class="cm-adm-acts"><button class="btn ghost-d" data-cm="edit-t">Modifica</button><button class="cm-del" data-cm="del-t">Elimina argomento</button></div>' : ''}</article>
+   <article class="cm-post"><span class="cm-date">${fmt(t.createdAt)}${t.author ? ' · ' + esc(t.author) : ''}${t.updatedAt ? ' · modificato il ' + fmt(t.updatedAt) : ''}</span><h2>${esc(t.title)}</h2>${t.img ? `<img class="cm-postimg" src="${t.img}" alt="${esc(t.title)}">` : ''}<div class="cm-text">${md(t.text)}</div>${(t.tags || []).length ? `<div class="cm-tags cm-tags-post">${t.tags.map(g => tagChip(g, false)).join('')}</div>` : ''}${isAdmin() ? '<div class="cm-adm-acts"><button class="btn ghost-d" data-cm="edit-t">Modifica</button><button class="cm-del" data-cm="del-t">Elimina argomento</button></div>' : ''}</article>
    <h3 class="cm-ch">Commenti</h3><div id="cm-comments" class="cm-comments"></div>
    ${canPost() ? `<form id="cm-c-form" class="cm-cform"><div class="cm-tb cm-tb-s"><button type="button" data-fmt="b" title="Grassetto"><b>B</b></button><button type="button" data-fmt="i" title="Corsivo"><i>I</i></button><button type="button" data-fmt="a" title="Link">Link</button></div><div class="cm-ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Il tuo commento" data-ph="Scrivi il tuo commento…"></div><textarea name="text" hidden></textarea><button class="btn" type="submit">Commenta</button></form>`
      : user ? '<div class="cm-note">Conferma la tua email (controlla la casella di posta) per poter commentare.</div>'
      : '<div class="cm-note"><button class="btn" data-cm="open-login">Accedi per commentare</button></div>'}`;
-  $('cm-list').hidden = true; box.hidden = false; if (!refresh) box.scrollIntoView({behavior:'smooth'});
+  $('cm-list').hidden = true; $('cm-filter').hidden = true; box.hidden = false; if (!refresh) box.scrollIntoView({behavior:'smooth'});
   const f = $('cm-c-form');
   if (f) f.addEventListener('submit', async e => { e.preventDefault(); const txt = f.text.value.trim(); if (!txt) return;
    await FS.addDoc(FS.collection(db, 'topics', id, 'comments'), { text: txt, name: name(user), uid: user.uid, createdAt: FS.serverTimestamp() }); f.reset(); });
