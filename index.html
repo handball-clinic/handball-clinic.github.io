@@ -511,6 +511,16 @@ footer h4{font-size:.85rem;font-weight:800;letter-spacing:1.2px}
 .cm-ed-l{min-height:200px}.cm-ed:focus{border-color:var(--navy)}
 .cm-ed:empty:before{content:attr(data-ph);color:#9aa6b6}
 .cm-ed ul{margin:6px 0 6px 22px;padding:0}.cm-ed h4{color:var(--navy);margin:10px 0 4px;font-size:1.05rem;text-transform:none}.cm-ed a{color:var(--acc)}
+.cm-imgup{width:100%;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.cm-imgbtn{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1.5px dashed #b8c3d4;border-radius:10px;color:var(--navy);cursor:pointer;font-size:.9rem;font-weight:600}
+.cm-imgbtn:hover{border-color:var(--navy);background:#f4f6fa}.cm-imgbtn .i{width:20px;height:20px}
+.cm-imgprev{display:flex;align-items:center;gap:12px}.cm-imgprev img{height:70px;width:auto;border-radius:8px;border:1px solid #e3e8f0}
+.cm-imgprev button{background:none;border:0;color:var(--acc);font:inherit;font-size:.85rem;cursor:pointer}
+.cm-card.has-img{display:flex;gap:20px;align-items:stretch;padding:0;overflow:hidden}
+.cm-card .cm-cbody{display:block;flex:1}.cm-card.has-img .cm-cbody{padding:20px 22px 20px 0}
+.cm-thumb{width:220px;flex:none;object-fit:cover;display:block}
+.cm-postimg{width:100%;max-height:520px;object-fit:cover;border-radius:12px;margin:4px 0 18px;display:block}
+@media(max-width:640px){.cm-card.has-img{flex-direction:column;gap:0}.cm-thumb{width:100%;height:180px}.cm-card.has-img .cm-cbody{padding:18px 20px}}
 </style>
 </head>
 <body>
@@ -983,6 +993,10 @@ footer h4{font-size:.85rem;font-weight:800;letter-spacing:1.2px}
      <h3>Nuovo argomento</h3>
      <form id="cm-topic-form">
       <input type="text" name="title" placeholder="Titolo" maxlength="140" required>
+      <div class="cm-imgup">
+       <label class="cm-imgbtn"><input type="file" accept="image/*" id="cm-img-in" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg><span>Aggiungi immagine</span></label>
+       <div class="cm-imgprev" id="cm-imgprev" hidden><img alt="Anteprima immagine"><button type="button" id="cm-img-rm">Rimuovi</button></div>
+      </div>
       <div class="cm-tb" role="toolbar" aria-label="Formattazione">
        <button type="button" data-fmt="b" title="Grassetto"><b>B</b></button><button type="button" data-fmt="i" title="Corsivo"><i>I</i></button><button type="button" data-fmt="u" title="Sottolineato"><u>U</u></button><button type="button" data-fmt="h" title="Titoletto">H</button><button type="button" data-fmt="ul" title="Elenco puntato">• Elenco</button><button type="button" data-fmt="a" title="Link">Link</button>
       </div>
@@ -1407,6 +1421,16 @@ else {
  document.addEventListener('reset', e => { const ed = e.target.querySelector && e.target.querySelector('.cm-ed'); if (ed) ed.innerHTML = ''; }, true);
  document.addEventListener('paste', e => { const ed = e.target.closest && e.target.closest('.cm-ed'); if (!ed) return; e.preventDefault();
   document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain')); });
+ let topicImg = '';
+ const shrink = file => new Promise((res, rej) => { const fr = new FileReader(); fr.onerror = rej; fr.onload = () => { const im = new Image(); im.onerror = rej; im.onload = () => {
+   let w = im.width, h = im.height, M = 1400; if (w > M) { h = Math.round(h * M / w); w = M; }
+   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
+   let q = .8, d = c.toDataURL('image/jpeg', q); while (d.length > 650000 && q > .35) { q -= .1; d = c.toDataURL('image/jpeg', q); }
+   if (d.length > 650000) { const c2 = document.createElement('canvas'); c2.width = Math.round(w * .7); c2.height = Math.round(h * .7); c2.getContext('2d').drawImage(c, 0, 0, c2.width, c2.height); d = c2.toDataURL('image/jpeg', .7); }
+   res(d); }; im.src = fr.result; }; fr.readAsDataURL(file); });
+ $('cm-img-in').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return;
+  try { topicImg = await shrink(f); const pv = $('cm-imgprev'); pv.querySelector('img').src = topicImg; pv.hidden = false; } catch (err) { alertBox('Immagine non valida.'); } e.target.value = ''; });
+ $('cm-img-rm').addEventListener('click', () => { topicImg = ''; $('cm-imgprev').hidden = true; });
  function renderBar(){
   $('cm-user').innerHTML = user
    ? `<span class="cm-avatar">${esc(name(user).charAt(0).toUpperCase())}</span><span>Ciao, <b>${esc(name(user))}</b>${user.emailVerified ? '' : ' · <em>conferma la tua email per commentare</em>'}</span>`
@@ -1470,8 +1494,8 @@ else {
 
  $('cm-topic-form').addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target;
-  await FS.addDoc(FS.collection(db, 'topics'), { title: f.title.value.trim(), text: f.text.value.trim(), author: name(user), uid: user.uid, createdAt: FS.serverTimestamp() });
-  f.reset(); loadList(); alertBox('Argomento pubblicato.');
+  await FS.addDoc(FS.collection(db, 'topics'), { title: f.title.value.trim(), text: f.text.value.trim(), img: topicImg || '', author: name(user), uid: user.uid, createdAt: FS.serverTimestamp() });
+  f.reset(); topicImg = ''; $('cm-imgprev').hidden = true; loadList(); alertBox('Argomento pubblicato.');
  });
 
  async function loadList(){
@@ -1480,7 +1504,7 @@ else {
   if (snap.empty) { list.innerHTML = '<div class="cm-empty">Ancora nessun argomento. A breve i primi temi di discussione!</div>'; return; }
   const counts = await Promise.all(snap.docs.map(d => FS.getCountFromServer(FS.collection(db, 'topics', d.id, 'comments')).then(r => r.data().count).catch(() => 0)));
   list.innerHTML = '<div class="cm-grid">' + snap.docs.map((d, i) => { const t = d.data(); const pt = plain(t.text); const ex = pt.length > 180 ? pt.slice(0, 180) + '…' : pt;
-   return `<button class="cm-card" data-cm="open" data-id="${d.id}"><span class="cm-date">${fmt(t.createdAt)}</span><h3>${esc(t.title)}</h3><p>${esc(ex)}</p><span class="cm-count"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a1 1 0 011 1v10a1 1 0 01-1 1H9l-5 4v-4H4a1 1 0 01-1-1V6a1 1 0 011-1z"/></svg>${counts[i]} ${counts[i] === 1 ? 'commento' : 'commenti'} · Partecipa →</span></button>`; }).join('') + '</div>';
+   return `<button class="cm-card${t.img ? ' has-img' : ''}" data-cm="open" data-id="${d.id}">${t.img ? `<img class="cm-thumb" src="${t.img}" alt="">` : ''}<span class="cm-cbody"><span class="cm-date">${fmt(t.createdAt)}</span><h3>${esc(t.title)}</h3><p>${esc(ex)}</p><span class="cm-count"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a1 1 0 011 1v10a1 1 0 01-1 1H9l-5 4v-4H4a1 1 0 01-1-1V6a1 1 0 011-1z"/></svg>${counts[i]} ${counts[i] === 1 ? 'commento' : 'commenti'} · Partecipa →</span></span></button>`; }).join('') + '</div>';
  }
 
  async function openTopic(id, refresh){
@@ -1488,7 +1512,7 @@ else {
   const d = await FS.getDoc(FS.doc(db, 'topics', id)); if (!d.exists()) { openId = null; return loadList(); }
   const t = d.data();
   box.innerHTML = `<button class="cm-back" data-cm="back">← Tutti gli argomenti</button>
-   <article class="cm-post"><span class="cm-date">${fmt(t.createdAt)}${t.author ? ' · ' + esc(t.author) : ''}</span><h2>${esc(t.title)}</h2><div class="cm-text">${md(t.text)}</div>${isAdmin() ? '<button class="cm-del" data-cm="del-t">Elimina argomento</button>' : ''}</article>
+   <article class="cm-post"><span class="cm-date">${fmt(t.createdAt)}${t.author ? ' · ' + esc(t.author) : ''}</span><h2>${esc(t.title)}</h2>${t.img ? `<img class="cm-postimg" src="${t.img}" alt="${esc(t.title)}">` : ''}<div class="cm-text">${md(t.text)}</div>${isAdmin() ? '<button class="cm-del" data-cm="del-t">Elimina argomento</button>' : ''}</article>
    <h3 class="cm-ch">Commenti</h3><div id="cm-comments" class="cm-comments"></div>
    ${canPost() ? `<form id="cm-c-form" class="cm-cform"><div class="cm-tb cm-tb-s"><button type="button" data-fmt="b" title="Grassetto"><b>B</b></button><button type="button" data-fmt="i" title="Corsivo"><i>I</i></button><button type="button" data-fmt="a" title="Link">Link</button></div><div class="cm-ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Il tuo commento" data-ph="Scrivi il tuo commento…"></div><textarea name="text" hidden></textarea><button class="btn" type="submit">Commenta</button></form>`
      : user ? '<div class="cm-note">Conferma la tua email (controlla la casella di posta) per poter commentare.</div>'
