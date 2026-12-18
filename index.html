@@ -507,6 +507,10 @@ footer h4{font-size:.85rem;font-weight:800;letter-spacing:1.2px}
 .cm-prev-l{display:block;font-size:.7rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
 .cm-text{white-space:normal}.cm-text ul{margin:6px 0 6px 20px;padding:0}.cm-text li{margin:2px 0}.cm-text h4{color:var(--navy);margin:12px 0 4px;font-size:1.05rem;text-transform:none}
 .cm-text a{color:var(--acc);font-weight:600;word-break:break-word}
+.cm-ed{width:100%;box-sizing:border-box;min-height:96px;padding:12px 14px;border:1.5px solid #d3dbe8;border-radius:10px;background:#fff;line-height:1.6;outline:none;text-align:left;overflow-wrap:anywhere}
+.cm-ed-l{min-height:200px}.cm-ed:focus{border-color:var(--navy)}
+.cm-ed:empty:before{content:attr(data-ph);color:#9aa6b6}
+.cm-ed ul{margin:6px 0 6px 22px;padding:0}.cm-ed h4{color:var(--navy);margin:10px 0 4px;font-size:1.05rem;text-transform:none}.cm-ed a{color:var(--acc)}
 </style>
 </head>
 <body>
@@ -982,8 +986,8 @@ footer h4{font-size:.85rem;font-weight:800;letter-spacing:1.2px}
       <div class="cm-tb" role="toolbar" aria-label="Formattazione">
        <button type="button" data-fmt="b" title="Grassetto"><b>B</b></button><button type="button" data-fmt="i" title="Corsivo"><i>I</i></button><button type="button" data-fmt="u" title="Sottolineato"><u>U</u></button><button type="button" data-fmt="h" title="Titoletto">H</button><button type="button" data-fmt="ul" title="Elenco puntato">• Elenco</button><button type="button" data-fmt="a" title="Link">Link</button>
       </div>
-      <textarea name="text" rows="8" placeholder="Testo dell'argomento" maxlength="8000" required></textarea>
-      <div class="cm-prev" id="cm-prev" hidden></div>
+      <div class="cm-ed cm-ed-l" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Testo dell'argomento" data-ph="Testo dell'argomento"></div>
+      <textarea name="text" hidden></textarea>
       <button class="btn" type="submit">Pubblica</button>
      </form>
     </div>
@@ -1374,17 +1378,35 @@ else {
   if (inList) out.push('</ul>');
   return out.join('').replace(/(<br>)+$/,''); };
  const plain = t => String(t || '').replace(/\*\*|__|\*|^##\s+|^\s*[-•]\s+/gm,'').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1');
+ const htmlToMd = root => { const walk = n => { if (n.nodeType === 3) return n.nodeValue.replace(/\u00a0/g,' ');
+   if (n.nodeType !== 1) return ''; const t = n.tagName, inner = () => Array.from(n.childNodes).map(walk).join('');
+   if (t === 'BR') return '\n';
+   if (t === 'B' || t === 'STRONG') { const x = inner(); return x.trim() ? '**' + x + '**' : x; }
+   if (t === 'I' || t === 'EM') { const x = inner(); return x.trim() ? '*' + x + '*' : x; }
+   if (t === 'U') { const x = inner(); return x.trim() ? '__' + x + '__' : x; }
+   if (t === 'A') { const h = n.getAttribute('href') || ''; return /^https?:\/\//.test(h) ? '[' + inner() + '](' + h + ')' : inner(); }
+   if (t === 'LI') return '- ' + inner().replace(/\n+/g,' ') + '\n';
+   if (t === 'UL' || t === 'OL') return '\n' + inner() + '\n';
+   if (/^H[1-6]$/.test(t)) return '\n## ' + inner().replace(/\n+/g,' ') + '\n';
+   if (t === 'DIV' || t === 'P') return '\n' + inner();
+   return inner(); };
+  return walk(root).replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim(); };
+ document.addEventListener('mousedown', e => { if (e.target.closest('[data-fmt]')) e.preventDefault(); });
  document.addEventListener('click', e => { const b = e.target.closest('[data-fmt]'); if (!b) return; e.preventDefault();
-  const ta = b.closest('form').querySelector('textarea'); const a = ta.selectionStart, z = ta.selectionEnd, sel = ta.value.slice(a, z), f = b.dataset.fmt; let ins = sel, off = 0;
-  if (f === 'b') ins = '**' + (sel || 'testo') + '**';
-  if (f === 'i') ins = '*' + (sel || 'testo') + '*';
-  if (f === 'u') ins = '__' + (sel || 'testo') + '__';
-  if (f === 'h') ins = '## ' + (sel || 'Titoletto');
-  if (f === 'ul') ins = (sel || 'punto').split('\n').map(x => '- ' + x).join('\n');
-  if (f === 'a') { const u = prompt('Indirizzo del link (https://...)', 'https://'); if (!u || !/^https?:\/\//.test(u)) return; ins = '[' + (sel || 'link') + '](' + u + ')'; }
-  if ((f === 'h' || f === 'ul') && a > 0 && ta.value[a - 1] !== '\n') ins = '\n' + ins;
-  ta.setRangeText(ins, a, z, 'end'); ta.focus(); ta.dispatchEvent(new Event('input', {bubbles: true})); });
- document.addEventListener('input', e => { if (e.target.closest('#cm-topic-form') && e.target.name === 'text') { const pv = $('cm-prev'); pv.hidden = !e.target.value.trim(); pv.innerHTML = '<span class="cm-prev-l">Anteprima</span>' + md(e.target.value); } });
+  const ed = b.closest('form').querySelector('.cm-ed'); ed.focus(); const f = b.dataset.fmt;
+  if (f === 'b') document.execCommand('bold');
+  if (f === 'i') document.execCommand('italic');
+  if (f === 'u') document.execCommand('underline');
+  if (f === 'ul') document.execCommand('insertUnorderedList');
+  if (f === 'h') { const cur = (document.queryCommandValue('formatBlock') || '').toLowerCase(); document.execCommand('formatBlock', false, cur === 'h4' ? 'div' : 'h4'); }
+  if (f === 'a') { const u = prompt('Indirizzo del link (https://...)', 'https://'); if (!u || !/^https?:\/\//.test(u)) return;
+   const sel = window.getSelection(); if (sel.isCollapsed) document.execCommand('insertHTML', false, '<a href="' + esc(u) + '">' + esc(u) + '</a>'); else document.execCommand('createLink', false, u); }
+ });
+ document.addEventListener('submit', e => { const f = e.target, ed = f.querySelector && f.querySelector('.cm-ed'); if (!ed) return;
+  const v = htmlToMd(ed); if (!v) { e.preventDefault(); e.stopImmediatePropagation(); ed.focus(); return; } f.text.value = v; }, true);
+ document.addEventListener('reset', e => { const ed = e.target.querySelector && e.target.querySelector('.cm-ed'); if (ed) ed.innerHTML = ''; }, true);
+ document.addEventListener('paste', e => { const ed = e.target.closest && e.target.closest('.cm-ed'); if (!ed) return; e.preventDefault();
+  document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain')); });
  function renderBar(){
   $('cm-user').innerHTML = user
    ? `<span class="cm-avatar">${esc(name(user).charAt(0).toUpperCase())}</span><span>Ciao, <b>${esc(name(user))}</b>${user.emailVerified ? '' : ' · <em>conferma la tua email per commentare</em>'}</span>`
@@ -1449,7 +1471,7 @@ else {
  $('cm-topic-form').addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target;
   await FS.addDoc(FS.collection(db, 'topics'), { title: f.title.value.trim(), text: f.text.value.trim(), author: name(user), uid: user.uid, createdAt: FS.serverTimestamp() });
-  f.reset(); $('cm-prev').hidden = true; loadList(); alertBox('Argomento pubblicato.');
+  f.reset(); loadList(); alertBox('Argomento pubblicato.');
  });
 
  async function loadList(){
@@ -1468,7 +1490,7 @@ else {
   box.innerHTML = `<button class="cm-back" data-cm="back">← Tutti gli argomenti</button>
    <article class="cm-post"><span class="cm-date">${fmt(t.createdAt)}${t.author ? ' · ' + esc(t.author) : ''}</span><h2>${esc(t.title)}</h2><div class="cm-text">${md(t.text)}</div>${isAdmin() ? '<button class="cm-del" data-cm="del-t">Elimina argomento</button>' : ''}</article>
    <h3 class="cm-ch">Commenti</h3><div id="cm-comments" class="cm-comments"></div>
-   ${canPost() ? `<form id="cm-c-form" class="cm-cform"><div class="cm-tb cm-tb-s"><button type="button" data-fmt="b" title="Grassetto"><b>B</b></button><button type="button" data-fmt="i" title="Corsivo"><i>I</i></button><button type="button" data-fmt="a" title="Link">Link</button></div><textarea name="text" rows="3" maxlength="2000" placeholder="Scrivi il tuo commento…" required></textarea><button class="btn" type="submit">Commenta</button></form>`
+   ${canPost() ? `<form id="cm-c-form" class="cm-cform"><div class="cm-tb cm-tb-s"><button type="button" data-fmt="b" title="Grassetto"><b>B</b></button><button type="button" data-fmt="i" title="Corsivo"><i>I</i></button><button type="button" data-fmt="a" title="Link">Link</button></div><div class="cm-ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Il tuo commento" data-ph="Scrivi il tuo commento…"></div><textarea name="text" hidden></textarea><button class="btn" type="submit">Commenta</button></form>`
      : user ? '<div class="cm-note">Conferma la tua email (controlla la casella di posta) per poter commentare.</div>'
      : '<div class="cm-note"><button class="btn" data-cm="open-login">Accedi per commentare</button></div>'}`;
   $('cm-list').hidden = true; box.hidden = false; if (!refresh) box.scrollIntoView({behavior:'smooth'});
