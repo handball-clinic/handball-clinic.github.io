@@ -1381,8 +1381,11 @@ const FB_CONFIG = {
   messagingSenderId: "506630818640",
   appId: "1:506630818640:web:1517c6ab0d188fd15dfa55"
 };
-const ADMIN_EMAILS = ['tore.online@gmail.com'];
-const ADMIN_SIGN = 'Salvatore Onelli, responsabile Handball Clinic';
+const STAFF = {
+ 'tore.online@gmail.com': { sign: 'Salvatore Onelli, responsabile Handball Clinic', admin: true },
+ 'alexmartini2006@gmail.com': { sign: 'Alex Martini, coach portieri Handball Clinic' }
+};
+const STAFF_SIGNS = Object.values(STAFF).map(x => x.sign);
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = ts => ts && ts.toDate ? ts.toDate().toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}) : '';
@@ -1398,9 +1401,13 @@ else {
  const db = FS.getFirestore(app);
  $('cm-app').hidden = false;
  let user = null, signup = false, openId = null, unsubC = null;
- const isAdmin = () => !!(user && user.emailVerified && ADMIN_EMAILS.includes(user.email));
+ const staffOf = u => (u && u.emailVerified && STAFF[(u.email || '').toLowerCase()]) || null;
+ const isStaff = () => !!staffOf(user);
+ const isAdmin = () => !!(staffOf(user) && staffOf(user).admin);
+ let curTopic = null;
+ const canManage = () => isAdmin() || !!(isStaff() && curTopic && curTopic.uid === user.uid);
  const canPost = () => !!(user && user.emailVerified);
- const name = u => (u && u.emailVerified && ADMIN_EMAILS.includes(u.email)) ? ADMIN_SIGN : (u.displayName || (u.email || '').split('@')[0]);
+ const name = u => staffOf(u) ? staffOf(u).sign : (u.displayName || (u.email || '').split('@')[0]);
 
 
  const md = t => { let h = esc(t);
@@ -1471,7 +1478,7 @@ else {
   $('cm-auth').innerHTML = user
    ? `${user.emailVerified ? '' : '<button class="btn ghost-d" data-cm="resend">Reinvia email</button>'}<button class="btn ghost-d" data-cm="logout">Esci</button>`
    : `<button class="btn" data-cm="open-login">Accedi / Registrati</button>`;
-  $('cm-admin').hidden = !isAdmin();
+  $('cm-admin').hidden = !isStaff();
  }
  function setSignup(v){
   signup = v;
@@ -1570,9 +1577,9 @@ else {
  async function openTopic(id, refresh){
   openId = id; const box = $('cm-topic');
   const d = await FS.getDoc(FS.doc(db, 'topics', id)); if (!d.exists()) { openId = null; return loadList(); }
-  const t = d.data();
+  const t = d.data(); curTopic = t;
   box.innerHTML = `<button class="cm-back" data-cm="back">← Tutti gli argomenti</button>
-   <article class="cm-post"><span class="cm-date">${fmt(t.createdAt)}${t.author ? ' · ' + esc(t.author) : ''}${t.updatedAt ? ' · modificato il ' + fmt(t.updatedAt) : ''}</span><h2>${esc(t.title)}</h2>${t.img ? `<img class="cm-postimg" src="${t.img}" alt="${esc(t.title)}">` : ''}<div class="cm-text">${md(t.text)}</div>${(t.tags || []).length ? `<div class="cm-tags cm-tags-post">${t.tags.map(g => tagChip(g, false)).join('')}</div>` : ''}${isAdmin() ? '<div class="cm-adm-acts"><button class="btn ghost-d" data-cm="edit-t">Modifica</button><button class="cm-del" data-cm="del-t">Elimina argomento</button></div>' : ''}</article>
+   <article class="cm-post"><span class="cm-date">${fmt(t.createdAt)}${t.author ? ' · ' + esc(t.author) : ''}${t.updatedAt ? ' · modificato il ' + fmt(t.updatedAt) : ''}</span><h2>${esc(t.title)}</h2>${t.img ? `<img class="cm-postimg" src="${t.img}" alt="${esc(t.title)}">` : ''}<div class="cm-text">${md(t.text)}</div>${(t.tags || []).length ? `<div class="cm-tags cm-tags-post">${t.tags.map(g => tagChip(g, false)).join('')}</div>` : ''}${canManage() ? '<div class="cm-adm-acts"><button class="btn ghost-d" data-cm="edit-t">Modifica</button><button class="cm-del" data-cm="del-t">Elimina argomento</button></div>' : ''}</article>
    <h3 class="cm-ch">Commenti</h3><div id="cm-comments" class="cm-comments"></div>
    ${canPost() ? `<form id="cm-c-form" class="cm-cform"><div class="cm-tb cm-tb-s"><button type="button" data-fmt="b" title="Grassetto"><b>B</b></button><button type="button" data-fmt="i" title="Corsivo"><i>I</i></button><button type="button" data-fmt="a" title="Link">Link</button></div><div class="cm-ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Il tuo commento" data-ph="Scrivi il tuo commento…"></div><textarea name="text" hidden></textarea><button class="btn" type="submit">Commenta</button></form>`
      : user ? '<div class="cm-note">Conferma la tua email (controlla la casella di posta) per poter commentare.</div>'
@@ -1583,8 +1590,8 @@ else {
    await FS.addDoc(FS.collection(db, 'topics', id, 'comments'), { text: txt, name: name(user), uid: user.uid, createdAt: FS.serverTimestamp() }); f.reset(); });
   if (unsubC) unsubC();
   unsubC = FS.onSnapshot(FS.query(FS.collection(db, 'topics', id, 'comments'), FS.orderBy('createdAt', 'asc')), s => {
-   $('cm-comments').innerHTML = s.empty ? '<p class="cm-empty">Nessun commento: scrivi tu il primo!</p>' : s.docs.map(c => { const x = c.data(); const mine = user && (x.uid === user.uid || isAdmin());
-    return `<div class="cm-c${x.name === ADMIN_SIGN ? ' staff' : ''}"><span class="cm-avatar">${esc((x.name || '?').charAt(0).toUpperCase())}</span><div><div class="cm-c-h"><b>${esc(x.name)}</b>${x.name === ADMIN_SIGN ? '<em class="cm-staff">Staff</em>' : ''}<span>${fmtT(x.createdAt)}</span>${mine ? `<button class="cm-del" data-cm="del-c" data-id="${c.id}">Elimina</button>` : ''}</div><div class="cm-text">${md(x.text)}</div></div></div>`; }).join('');
+   $('cm-comments').innerHTML = s.empty ? '<p class="cm-empty">Nessun commento: scrivi tu il primo!</p>' : s.docs.map(c => { const x = c.data(); const mine = user && (x.uid === user.uid || canManage());
+    return `<div class="cm-c${STAFF_SIGNS.includes(x.name) ? ' staff' : ''}"><span class="cm-avatar">${esc((x.name || '?').charAt(0).toUpperCase())}</span><div><div class="cm-c-h"><b>${esc(x.name)}</b>${STAFF_SIGNS.includes(x.name) ? '<em class="cm-staff">Staff</em>' : ''}<span>${fmtT(x.createdAt)}</span>${mine ? `<button class="cm-del" data-cm="del-c" data-id="${c.id}">Elimina</button>` : ''}</div><div class="cm-text">${md(x.text)}</div></div></div>`; }).join('');
   });
  }
 }
